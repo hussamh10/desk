@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Desk: all your Claude Code sessions, in one calm place</title>
+<meta name="description" content="Agent Desk is a Mac app that keeps your Claude Code sessions in one place. Group them into projects and threads, see which one is working, and change the app itself by asking Claude. Source on GitHub.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Agent Desk: all your Claude Code sessions, in one calm place">
+<meta property="og:description" content="A Mac app for your Claude Code sessions. Projects, threads, notes, and tasks in one window. If you want it different, ask Claude to change it.">
+<meta property="og:url" content="https://hussamh10.github.io/desk/">
+<meta property="og:image" content="https://hussamh10.github.io/desk/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agent Desk: all your Claude Code sessions, in one calm place">
+<meta name="twitter:description" content="A Mac app for your Claude Code sessions. If you want it different, ask Claude to change it.">
+<meta name="twitter:image" content="https://hussamh10.github.io/desk/img/og.png">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<style>
+:root{
+  --bg:#fff; --bg2:#F5F6F8; --card:#fff; --ink:#1D1D1F; --muted:#6E6E73; --faint:#A1A1A6;
+  --line:rgba(0,0,0,.09); --line2:rgba(0,0,0,.16);
+  --accent:#1A7CF5; --accent-ink:#fff; --accent-soft:#EAF3FF; --accent-text:#0B63D6;
+  --yellow:#FFD400; --yellow-ring:#F2B400; --green:#28A745;
+  --shadow:0 1px 2px rgba(20,30,50,.05),0 8px 30px rgba(20,30,50,.07);
+  --shadow-big:0 2px 6px rgba(20,30,50,.06),0 30px 80px rgba(20,30,50,.14);
+  --code:#F2F3F5; --nav:rgba(255,255,255,.78);
+  --r:14px; --r-sm:10px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#131316; --bg2:#1A1A1E; --card:#1F1F24; --ink:#F4F4F6; --muted:#A0A0A8; --faint:#6C6C74;
+    --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.2);
+    --accent:#3B8EF7; --accent-soft:#17263B; --accent-text:#7AB4FF;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 30px rgba(0,0,0,.28);
+    --shadow-big:0 2px 6px rgba(0,0,0,.4),0 30px 80px rgba(0,0,0,.5);
+    --code:#25252B; --nav:rgba(19,19,22,.78);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--accent-text);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{margin:0;letter-spacing:-.022em;line-height:1.1;font-weight:700}
+p{margin:0}
+code,kbd{font-family:var(--mono)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.narrow{max-width:700px}
+section{padding:112px 0}
+.alt{background:var(--bg2)}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-text);margin-bottom:14px}
+h2{font-size:clamp(32px,4.6vw,52px)}
+.lede{font-size:clamp(18px,2vw,21px);color:var(--muted);margin-top:18px;max-width:640px}
+.center{text-align:center}.center .lede{margin-left:auto;margin-right:auto}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:var(--nav);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:22px;height:56px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;color:var(--ink);font-size:16px;letter-spacing:-.01em}
+.brand img{width:26px;height:26px}
+.brand:hover{text-decoration:none}
+.navlinks{display:flex;gap:22px;margin-left:auto;align-items:center;font-size:14px}
+.navlinks a{color:var(--muted)}.navlinks a:hover{color:var(--ink);text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:16px;font-weight:600;border-radius:999px;padding:12px 24px;border:1px solid transparent;cursor:pointer;transition:transform .15s ease,background .15s ease,box-shadow .15s ease}
+.btn:hover{text-decoration:none}
+.btn.pri{background:var(--accent);color:#fff;box-shadow:0 1px 2px rgba(26,124,245,.35),0 6px 18px rgba(26,124,245,.25)}
+.btn.pri:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--accent) 90%,#000)}
+.btn.sec{background:var(--card);color:var(--ink);border-color:var(--line2)}
+.btn.sec:hover{transform:translateY(-1px);background:var(--bg2)}
+.btn.sm{padding:7px 16px;font-size:14px}
+.navlinks .btn{color:#fff}
+
+/* hero */
+.hero{padding:76px 0 40px;text-align:center;overflow:hidden}
+.hero .appicon{width:92px;height:92px;margin:0 auto 26px;filter:drop-shadow(0 10px 22px rgba(20,30,50,.22))}
+.hero h1{font-size:clamp(40px,7vw,80px);max-width:900px;margin:0 auto;letter-spacing:-.03em}
+.hero .sub{font-size:clamp(18px,2.2vw,22px);color:var(--muted);max-width:680px;margin:24px auto 0}
+.badge{display:inline-flex;align-items:center;gap:10px;margin-top:26px;padding:8px 16px 8px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);font-size:15px;font-weight:550}
+.badge svg{flex:none}
+.badge a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.meta{margin-top:16px;font-size:14px;color:var(--faint)}
+.hero .hero-shot{margin-top:56px}
+
+/* window frame */
+.win{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-big);overflow:hidden}
+.win.small{box-shadow:var(--shadow)}
+.win-bar{height:38px;display:flex;align-items:center;padding:0 14px;position:relative;border-bottom:1px solid var(--line);background:linear-gradient(var(--bg2),var(--card))}
+.lights{display:flex;gap:8px}
+.lights i{width:12px;height:12px;border-radius:50%;display:block}
+.lights i:nth-child(1){background:#FF5F57}.lights i:nth-child(2){background:#FEBC2E}.lights i:nth-child(3){background:#28C840}
+.win-title{position:absolute;left:0;right:0;text-align:center;font-size:13px;color:var(--muted);pointer-events:none}
+.win picture,.win img{display:block;width:100%}
+.shot{margin:0}
+.shot figcaption{font-size:14px;color:var(--muted);margin-top:14px;text-align:center}
+.flat{border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;background:var(--card)}
+.flat img{width:100%}
+
+/* organised */
+.org{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:start;margin-top:64px}
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree ul{padding-left:38px}
+.tree li{position:relative;padding-top:14px}
+.tree ul>li::before{content:"";position:absolute;left:-20px;top:0;width:20px;height:38px;border-left:1.5px solid var(--line2);border-bottom:1.5px solid var(--line2);border-bottom-left-radius:12px}
+.tree ul>li:not(:last-child)::after{content:"";position:absolute;left:-20px;top:38px;bottom:0;border-left:1.5px solid var(--line2)}
+.node{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:0 16px 0 14px}
+.node-h{display:flex;align-items:center;gap:10px;min-height:48px;flex-wrap:wrap;padding:6px 0}
+.tag{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--accent-text);background:var(--accent-soft);border-radius:6px;padding:3px 7px;flex:none}
+.nm{font-weight:650;letter-spacing:-.01em}
+.path{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.stand{font-size:14px;color:var(--muted);padding:0 0 12px;margin-top:-2px}
+.stand b{font-weight:600;color:var(--ink);font-size:12px;letter-spacing:.02em;margin-right:6px}
+.st{width:18px;height:18px;flex:none}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 15px 8px 11px;font-size:14px;box-shadow:var(--shadow)}
+.chip .st{width:16px;height:16px}
+.chip small{color:var(--muted);font-size:13px;margin-left:6px}
+.chip.wide{border-radius:var(--r)}
+.checks{padding:4px 0 12px;font-size:15px}
+.ci{display:flex;align-items:center;gap:10px;padding:5px 0}
+.cb{width:18px;height:18px;border-radius:5px;border:1.6px solid var(--line2);flex:none;display:grid;place-items:center}
+.cb.on{background:var(--accent);border-color:var(--accent)}
+.done{color:var(--faint);text-decoration:line-through}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:2px 0 14px}
+.note{border-radius:var(--r-sm);padding:10px 12px;font-size:13.5px;line-height:1.4;background:var(--bg2);color:var(--muted)}
+.note b{display:block;color:var(--ink);font-size:12.5px;margin-bottom:3px}
+.defs{display:grid;gap:22px;position:sticky;top:84px}
+.def{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline}
+.def .tag{align-self:start;margin-top:4px;min-width:74px;text-align:center}
+.def p{color:var(--muted);font-size:15.5px;line-height:1.5}
+.def p strong{color:var(--ink);font-weight:600}
+.def code{font-size:13px;background:var(--code);padding:1px 6px;border-radius:6px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:6px;font-size:13.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .st{width:15px;height:15px}
+
+/* features */
+.row{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;margin-top:120px}
+.row:first-of-type{margin-top:72px}
+.row.flip .txt{order:2}
+.row.wide{grid-template-columns:1fr;gap:44px;text-align:center}
+.row.wide .txt p{margin-left:auto;margin-right:auto}
+.row.wide .ico{margin-left:auto;margin-right:auto}
+.ico{width:46px;height:46px;border-radius:12px;background:var(--accent-soft);color:var(--accent-text);display:grid;place-items:center;margin-bottom:20px}
+.ico svg{width:24px;height:24px}
+.txt h3{font-size:clamp(26px,3.2vw,36px)}
+.txt p{color:var(--muted);margin-top:14px;font-size:18px;max-width:460px}
+.txt p code,.card p code{font-size:14px;background:var(--code);padding:1px 6px;border-radius:6px;color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:26px;display:flex;flex-direction:column}
+.card h3{font-size:22px;margin-top:2px}
+.card p{color:var(--muted);margin-top:10px;font-size:16px}
+.card .ico{margin-bottom:16px}
+.illus{margin-top:22px;border-radius:var(--r-sm);background:var(--bg2);padding:16px;min-height:132px;display:flex;flex-direction:column;justify-content:center;gap:8px;font-size:14.5px}
+.illus .checks{padding:0;font-size:14.5px}
+.keys{display:flex;gap:8px;align-items:center;justify-content:center}
+kbd{font-size:20px;min-width:44px;height:44px;border-radius:10px;border:1px solid var(--line2);background:var(--card);display:inline-grid;place-items:center;box-shadow:0 2px 0 var(--line2);padding:0 10px}
+.flow{display:flex;flex-direction:column;gap:7px}
+.flow .step{display:flex;align-items:center;gap:10px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.d-run{background:var(--accent)}.d-idle{background:var(--faint)}.d-sleep{background:transparent;border:1.6px solid var(--faint)}
+.step em{font-style:normal;color:var(--muted);margin-left:auto;font-size:13px}
+
+/* change it */
+.change{background:linear-gradient(180deg,var(--accent-soft),var(--bg) 78%)}
+.change h2{font-size:clamp(36px,6vw,68px);letter-spacing:-.03em}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px;counter-reset:s}
+.stepc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow);position:relative}
+.stepc::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:15px;margin-bottom:16px}
+.stepc h3{font-size:20px;letter-spacing:-.015em}
+.stepc p{color:var(--muted);font-size:16px;margin-top:8px}
+.say{margin:44px auto 0;max-width:620px;background:var(--card);border:1px solid var(--line);border-radius:18px 18px 18px 6px;padding:16px 20px;box-shadow:var(--shadow);font-size:18px}
+.say small{display:block;color:var(--faint);font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px;font-weight:600}
+.change .win{margin-top:48px}
+.safe{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px;font-size:15px;color:var(--muted)}
+.safe div{border-top:1px solid var(--line2);padding-top:14px}
+.safe b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
+.safe code,.tight code{font-size:13.5px;background:var(--code);padding:1px 6px;border-radius:6px;color:var(--ink)}
+
+/* private */
+.priv{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:56px}
+.priv .card{box-shadow:none;background:var(--bg2);border-color:transparent}
+.fine{margin-top:28px;font-size:15px;color:var(--faint);max-width:640px}
+
+/* install */
+.req{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:48px}
+.req div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;font-size:15.5px;color:var(--muted);box-shadow:var(--shadow)}
+.req b{display:block;color:var(--ink);font-weight:600;margin-bottom:4px}
+.codebox{margin:36px auto 0;max-width:640px;background:#1C1C1F;color:#F2F2F4;border-radius:16px;box-shadow:var(--shadow-big);overflow:hidden;text-align:left}
+.codebar{display:flex;align-items:center;padding:12px 14px 12px 18px;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;color:#9A9AA2}
+.codebar span{flex:1}
+.copy{font:inherit;font-size:13px;font-weight:600;color:#fff;background:rgba(255,255,255,.12);border:0;border-radius:999px;padding:6px 14px;cursor:pointer;transition:background .15s}
+.copy:hover{background:rgba(255,255,255,.2)}
+.copy.ok{background:var(--accent)}
+pre{margin:0;padding:20px 22px 22px;font-family:var(--mono);font-size:15.5px;line-height:1.8;overflow-x:auto}
+pre .p{color:#7C7C86;user-select:none}
+.after{margin-top:26px;font-size:18px}
+.after b{font-weight:650}
+.tight{margin-top:12px;color:var(--muted);font-size:15px}
+
+/* faq */
+.faq{max-width:760px;margin:48px auto 0;text-align:left}
+details{border-top:1px solid var(--line2);padding:20px 4px}
+details:last-child{border-bottom:1px solid var(--line2)}
+summary{cursor:pointer;font-weight:600;font-size:19px;letter-spacing:-.012em;list-style:none;display:flex;align-items:center;gap:14px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-left:auto;margin-right:6px;transition:transform .2s;flex:none}
+details[open] summary::after{transform:rotate(-135deg)}
+details p{color:var(--muted);margin-top:12px;font-size:17px;max-width:660px}
+details code{font-size:14px;background:var(--code);padding:1px 6px;border-radius:6px;color:var(--ink)}
+
+footer{padding:56px 0 64px;border-top:1px solid var(--line);color:var(--muted);font-size:14.5px}
+footer .wrap{display:flex;gap:18px 32px;flex-wrap:wrap;align-items:center}
+footer .brand{font-size:15px}
+footer .grow{flex:1}
+
+/* reveal: only when JS runs and motion is fine */
+.js .rv{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*70ms)}
+.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .rv{opacity:1;transform:none;transition:none}
+  .btn{transition:none}
+}
+
+@media (max-width:900px){
+  section{padding:84px 0}
+  .org{grid-template-columns:1fr;gap:44px}
+  .defs{position:static}
+  .row,.row.flip{grid-template-columns:1fr;gap:34px;margin-top:84px}
+  .row.flip .txt{order:0}
+  .cards,.steps,.priv,.req,.safe{grid-template-columns:1fr}
+  .cards{margin-top:84px}
+  .navlinks a.hide-s{display:none}
+}
+@media (max-width:600px){
+  body{font-size:16px}
+  .wrap{padding:0 18px}
+  section{padding:68px 0}
+  .hero{padding-top:48px}
+  .hero .appicon{width:76px;height:76px}
+  .badge{font-size:14px;padding:8px 14px 8px 10px;text-align:left}
+  .win-bar{height:30px}.lights i{width:10px;height:10px}.win-title{font-size:12px}
+  .tree ul{padding-left:24px}
+  .tree ul>li::before,.tree ul>li:not(:last-child)::after{left:-13px}
+  .tree ul>li::before{width:13px;border-bottom-left-radius:10px}
+  .node{padding:0 12px 0 11px}
+  .notes{grid-template-columns:1fr}
+  .chip small{display:block;margin-left:0}
+  .def{grid-template-columns:1fr;gap:6px}
+  .def .tag{justify-self:start;margin-top:0}
+  .navlinks{gap:14px}
+  .navlinks a:not(.btn){display:none}
+  .navlinks .btn{display:inline-flex}
+  pre{font-size:13.5px;padding:16px}
+  .stepc,.card{padding:22px}
+  .say{font-size:17px}
+}
+</style>
+</head>
+<body>
+
+<!-- status circles, drawn as in the app -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="st-parked" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#A1A1A6" stroke-width="1.6" stroke-dasharray="1.6 2.6" stroke-linecap="round"/></symbol>
+    <symbol id="st-open" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#8E8E93" stroke-width="1.6"/></symbol>
+    <symbol id="st-active" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.1" fill="none" stroke="#F2B400" stroke-width="1.7"/><circle cx="9" cy="9" r="3.9" fill="#FFD400"/></symbol>
+    <symbol id="st-running" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#1A7CF9" stroke-width="1.6"/><path d="M9 2a7 7 0 0 0 0 14z" fill="#1A7CF9"/></symbol>
+    <symbol id="st-long" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#1A7CF9" stroke-width="1.6"/><path d="M9 2a7 7 0 0 0 0 14z" fill="#1A7CF9"/><circle cx="9" cy="9" r="2.6" fill="#1C1C1E" stroke="#fff" stroke-width="1.3"/></symbol>
+    <symbol id="st-done" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="#1A7CF9"/><path d="M5.4 9.3l2.4 2.4 4.8-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ss-work" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#1A7CF9" stroke-opacity=".25" stroke-width="2"/><path d="M9 2a7 7 0 0 1 7 7" fill="none" stroke="#1A7CF9" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="9" r="2" fill="#1A7CF9"/></symbol>
+    <symbol id="ss-idle" viewBox="0 0 18 18"><circle cx="9" cy="9" r="3.4" fill="#1A7CF9"/></symbol>
+    <symbol id="ss-ask" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="#FFD400"/><path d="M9 5v5" stroke="#6B5300" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="12.6" r="1" fill="#6B5300"/></symbol>
+    <symbol id="ss-sleep" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.5" fill="none" stroke="#A1A1A6" stroke-width="1.6"/><path d="M6.6 7.4h2.8L6.6 10.6h2.8" fill="none" stroke="#A1A1A6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/icon.png" alt="" width="26" height="26">Agent Desk</a>
+    <div class="navlinks">
+      <a class="hide-s" href="#organised">How it works</a>
+      <a class="hide-s" href="#features">Features</a>
+      <a class="hide-s" href="#change">Change it</a>
+      <a class="hide-s" href="https://github.com/hussamh10/desk">GitHub</a>
+      <a class="btn pri sm" href="#install">Install</a>
+    </div>
+  </div>
+</nav>
+
+<main id="top">
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap">
+    <img class="appicon rv" src="img/icon.png" alt="Agent Desk app icon" width="92" height="92">
+    <h1 class="rv" style="--i:1">All your Claude Code sessions, in one calm place.</h1>
+    <p class="sub rv" style="--i:2">Agent Desk is a Mac app that groups your Claude Code sessions into projects and threads. You see which session is working, which one waits for you, and which one is done.</p>
+    <div class="badge rv" style="--i:3">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.5l1.6 4.6 4.6 1.6-4.6 1.6L9 14l-1.6-4.7L2.8 7.7l4.6-1.6z" fill="currentColor"/><path d="M14.5 11.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor" opacity=".6"/></svg>
+      <span>And if you want it different, <a href="#change">ask Claude to change it</a>.</span>
+    </div>
+    <div class="cta rv" style="--i:4">
+      <a class="btn pri" href="#install">Install</a>
+      <a class="btn sec" href="https://github.com/hussamh10/desk">View on GitHub</a>
+    </div>
+    <p class="meta rv" style="--i:5">For Mac, macOS 14 or newer. Works with the Claude Code you already have.</p>
+
+    <figure class="shot hero-shot rv" style="--i:6">
+      <div class="win">
+        <div class="win-bar"><div class="lights"><i></i><i></i><i></i></div><div class="win-title">Agent Desk</div></div>
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="img/home-dark.webp">
+          <img src="img/home-light.webp" width="2000" height="1250" alt="The Agent Desk home page. Four active sessions are listed with their state: one asks permission, one finished its turn, two are working. Next to them is a list of threads being worked on, and below are projects grouped into the areas Personal and Work.">
+        </picture>
+      </div>
+    </figure>
+  </div>
+</header>
+
+<!-- HOW IT IS ORGANISED -->
+<section id="organised">
+  <div class="wrap">
+    <div class="center">
+      <p class="eyebrow rv">How it is organised</p>
+      <h2 class="rv" style="--i:1">A few simple building blocks.</h2>
+      <p class="lede rv" style="--i:2">Areas hold projects. Projects hold threads. Threads hold tasks, notes, and sessions. Here is one small garden app, from the top down.</p>
+    </div>
+
+    <div class="org">
+      <ul class="tree" aria-label="An example: one area, one project, two threads">
+        <li class="rv">
+          <div class="node"><div class="node-h"><span class="tag">AREA</span><span class="nm">Personal</span></div></div>
+          <ul>
+            <li class="rv" style="--i:1">
+              <div class="node">
+                <div class="node-h"><span class="tag">PROJECT</span><span class="nm">Garden planner app</span><span class="path">~/Projects/garden-planner</span></div>
+                <div class="stand"><b>Where it stands</b>A small app that plans what to plant and when.</div>
+              </div>
+              <ul>
+                <li class="rv" style="--i:2">
+                  <div class="chip wide"><span class="tag">SESSION</span><svg class="st" aria-hidden="true"><use href="#ss-idle"/></svg><span>Quick question <small>Idle · no thread</small></span></div>
+                </li>
+                <li class="rv" style="--i:3">
+                  <div class="node">
+                    <div class="node-h"><span class="tag">THREAD</span><svg class="st" aria-hidden="true"><use href="#st-active"/></svg><span class="nm">Watering schedule</span></div>
+                    <div class="stand"><b>Where it stands</b>Reminders work for the herb bed. Next: skip days when it rains.</div>
+                  </div>
+                  <ul>
+                    <li class="rv" style="--i:4">
+                      <div class="node">
+                        <div class="node-h"><span class="tag">TASKS</span><span class="nm">2 of 5 done</span></div>
+                        <div class="checks">
+                          <div class="ci"><span class="cb on"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 6.2l2.3 2.3 4.6-4.8" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="done">Pick a rule for each plant</span></div>
+                          <div class="ci"><span class="cb on"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 6.2l2.3 2.3 4.6-4.8" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="done">Show today's plants first</span></div>
+                          <div class="ci"><span class="cb"></span><span>Send a reminder at 8 in the morning</span></div>
+                        </div>
+                      </div>
+                    </li>
+                    <li class="rv" style="--i:5">
+                      <div class="chip wide"><span class="tag">SESSION</span><svg class="st" aria-hidden="true"><use href="#ss-work"/></svg><span>Rain check <small>Working · 2 min</small></span></div>
+                    </li>
+                    <li class="rv" style="--i:6">
+                      <div class="chip wide"><span class="tag">SESSION</span><svg class="st" aria-hidden="true"><use href="#ss-idle"/></svg><span>Reminder text <small>Idle · 5 min</small></span></div>
+                    </li>
+                    <li class="rv" style="--i:7">
+                      <div class="node">
+                        <div class="node-h"><span class="tag">NOTES</span><span class="nm">Two notepads</span></div>
+                        <div class="notes">
+                          <div class="note"><b>My notes</b>Tomatoes need more water than I thought.</div>
+                          <div class="note"><b>Claude's notes</b>Added a rule per plant in plants.json.</div>
+                        </div>
+                      </div>
+                    </li>
+                  </ul>
+                </li>
+                <li class="rv" style="--i:8">
+                  <div class="node"><div class="node-h"><span class="tag">THREAD</span><svg class="st" aria-hidden="true"><use href="#st-open"/></svg><span class="nm">Plant database</span></div></div>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+      </ul>
+
+      <div class="defs">
+        <div class="def rv"><span class="tag">AREA</span><p>A group of projects, like <strong>Work</strong> or <strong>Personal</strong>.</p></div>
+        <div class="def rv" style="--i:1"><span class="tag">PROJECT</span><p>A folder on your Mac. Claude sessions run in it.</p></div>
+        <div class="def rv" style="--i:2"><span class="tag">THREAD</span>
+          <div><p>One piece of work inside a project. The circle shows its status.</p>
+          <div class="legend" aria-label="The six statuses">
+            <span><svg class="st" aria-hidden="true"><use href="#st-parked"/></svg>Parked</span>
+            <span><svg class="st" aria-hidden="true"><use href="#st-open"/></svg>Planned</span>
+            <span><svg class="st" aria-hidden="true"><use href="#st-active"/></svg>Active</span>
+            <span><svg class="st" aria-hidden="true"><use href="#st-running"/></svg>Running</span>
+            <span><svg class="st" aria-hidden="true"><use href="#st-long"/></svg>Long running</span>
+            <span><svg class="st" aria-hidden="true"><use href="#st-done"/></svg>Finished</span>
+          </div></div></div>
+        <div class="def rv" style="--i:3"><span class="tag">TASKS</span><p>A short checklist in a thread. Claude can add a task, mark one active, and tick one off in its own thread.</p></div>
+        <div class="def rv" style="--i:4"><span class="tag">SESSION</span><p>A real Claude Code session in a terminal. It sits in a thread, or only in a project. A session you start in a thread knows what the thread is about.</p></div>
+        <div class="def rv" style="--i:5"><span class="tag">STATE</span><p><strong>Where it stands</strong> is one line, in your words, on how a thread or project is going. Claude is told not to change it unless you ask.</p></div>
+        <div class="def rv" style="--i:6"><span class="tag">NOTES</span><p><strong>My notes</strong> is your notepad. <strong>Claude's notes</strong> is Claude's own, for the thread. Claude writes there with <code>agentdesk note</code>. You can read, copy, and delete those notes, but not add to them.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="alt">
+  <div class="wrap">
+    <div class="center">
+      <p class="eyebrow rv">What it does</p>
+      <h2 class="rv" style="--i:1">Everything in one window.</h2>
+      <p class="lede rv" style="--i:2">No more hunting through terminal tabs. Each session has a place, a name, and a state.</p>
+    </div>
+
+    <div class="row">
+      <div class="txt rv">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5a2 2 0 0 1 2-2h4l2 2.2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+        <h3>Any folder is a project.</h3>
+        <p>Choose a folder, give it a name, and pick an area. Inside a project, split the work into threads, such as "fix the login bug". Press <code>New thread</code> and start.</p>
+      </div>
+      <figure class="shot rv" style="--i:1">
+        <div class="flat" style="max-width:420px;margin:0 auto">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="img/dialog-dark.webp"><img src="img/dialog-light.webp" width="800" height="902" loading="lazy" alt="The Add a project dialog. A folder, ~/Projects/recipe-box, is chosen. The name is Recipe box and the area is Personal."></picture>
+        </div>
+      </figure>
+    </div>
+
+    <div class="row flip">
+      <div class="txt rv">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></div>
+        <h3>See at a glance who is working, waiting, or done.</h3>
+        <p>The home page lists every live session with its state. A yellow mark means a session asks you something. You know where to look first.</p>
+      </div>
+      <figure class="shot rv" style="--i:1">
+        <div class="flat">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="img/recent-dark.webp"><img src="img/recent-light.webp" width="800" height="652" loading="lazy" alt="A list of four sessions. Personal website asks permission. Thesis chapter 3 finished its turn. Agent Desk and Garden planner app are working. Below, a Recent group shows one session that is asleep."></picture>
+        </div>
+      </figure>
+    </div>
+
+    <div class="row wide">
+      <div class="txt rv">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7.5 10l3 2.5-3 2.5M13 15h3.5"/></svg></div>
+        <h3>Real terminals that keep running.</h3>
+        <p>Each session is a real Claude Code session in a real terminal. Close the window and it keeps going. Open the desk again and it is still there.</p>
+      </div>
+      <figure class="shot rv" style="--i:1">
+        <div class="win small">
+          <div class="win-bar"><div class="lights"><i></i><i></i><i></i></div><div class="win-title">Watering schedule</div></div>
+          <picture><source media="(prefers-color-scheme: dark)" srcset="img/work-dark.webp"><img src="img/work-light.webp" width="2000" height="1250" loading="lazy" alt="A thread open on the desk. A terminal on the left shows a Claude Code session editing a file and running tests. In the middle are the thread's tasks, where it stands, and notes. On the right are the sessions of the project."></picture>
+        </div>
+      </figure>
+    </div>
+
+    <div class="row flip">
+      <div class="txt rv">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h9l4 4V20a.5.5 0 0 1-.5.5h-12.5a.5.5 0 0 1-.5-.5z"/><path d="M9 12h6M9 15.5h6"/></svg></div>
+        <h3>Your notes and Claude's notes, side by side.</h3>
+        <p>Every thread has two notepads. One is yours. The other is Claude's own, written as it works. Copy a line from either into "Where it stands" with one click.</p>
+      </div>
+      <figure class="shot rv" style="--i:1">
+        <div class="flat" style="max-width:460px;margin:0 auto">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="img/notes-dark.webp"><img src="img/notes-light.webp" width="924" height="760" loading="lazy" alt="The Claude's notes tab of a thread, next to the My notes tab. It lists dated notes that Claude wrote about its work, and a line saying Claude writes these with agentdesk note."></picture>
+        </div>
+      </figure>
+    </div>
+
+    <div class="cards">
+      <div class="card rv">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg></div>
+        <h3>Tasks for each thread.</h3>
+        <p>Keep a short checklist beside the work. Claude can add a task it finds, and tick one it finishes.</p>
+        <div class="illus" aria-hidden="true">
+          <div class="checks">
+            <div class="ci"><span class="cb on"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.6 6.2l2.3 2.3 4.6-4.8" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="done">Write the headline</span></div>
+            <div class="ci"><span class="cb"></span><span>Choose two colours</span></div>
+            <div class="ci"><span class="cb"></span><span>Check it on a phone</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card rv" style="--i:1">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg></div>
+        <h3>Quick session.</h3>
+        <p>Press <code>Cmd+K</code> for a one-off question. It starts a session in Scratch, a folder that belongs to no project.</p>
+        <div class="illus" aria-hidden="true">
+          <div class="keys"><kbd>&#8984;</kbd><kbd>K</kbd></div>
+          <div style="text-align:center;color:var(--muted);font-size:13.5px;margin-top:6px">New session in Scratch</div>
+        </div>
+      </div>
+      <div class="card rv" style="--i:2">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></div>
+        <h3>Wave, sleep, resume.</h3>
+        <p><strong>Wave</strong> says "done for now". A session idle for 30 minutes sleeps by itself. Click it and it resumes.</p>
+        <div class="illus" aria-hidden="true">
+          <div class="flow">
+            <div class="step"><span class="dot d-run"></span>Working</div>
+            <div class="step"><span class="dot d-idle"></span>Idle<em>30 min</em></div>
+            <div class="step"><span class="dot d-sleep"></span>Asleep<em>click to resume</em></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:120px">
+      <div class="txt rv">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.2 1-1.2 1.9"/><circle cx="12" cy="16.6" r=".5" fill="currentColor"/></svg></div>
+        <h3>A short tour on the first run.</h3>
+        <p>The first time you open the home page, and the first time you open a project, a few callouts point at the controls. Press <code>?</code> to see them again.</p>
+      </div>
+      <figure class="shot rv" style="--i:1">
+        <div class="flat">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="img/tour-dark.webp"><img src="img/tour-light.webp" width="1500" height="557" loading="lazy" alt="A blue callout on the home page, step 1 of 5, pointing at the Quick session button."></picture>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- CHANGE IT -->
+<section id="change" class="change">
+  <div class="wrap">
+    <div class="center">
+      <p class="eyebrow rv">Make it yours</p>
+      <h2 class="rv" style="--i:1">Change it yourself. Just ask.</h2>
+      <p class="lede rv" style="--i:2">Agent Desk holds its own code as a project on your desk. Open a session there, say what you want, and Claude changes the app. You do not need to write the code.</p>
+    </div>
+
+    <div class="steps">
+      <div class="stepc rv"><h3>Open the Agent Desk project</h3><p>It is on your home page, in the area called Other. Start a session in it.</p></div>
+      <div class="stepc rv" style="--i:1"><h3>Describe the change</h3><p>Write it in plain words, as you would to a person.</p></div>
+      <div class="stepc rv" style="--i:2"><h3>Claude edits and rebuilds</h3><p>It changes the code, saves each change in git, and runs <code>agentdesk rebuild</code>. Your sessions keep running. Happy with it? Ask Claude to share it back as a pull request.</p></div>
+    </div>
+
+    <div class="say rv"><small>You say</small>Make the session names in the sidebar a little bigger.</div>
+
+    <figure class="shot rv">
+      <div class="win">
+        <div class="win-bar"><div class="lights"><i></i><i></i><i></i></div><div class="win-title">Agent Desk</div></div>
+        <picture><source media="(prefers-color-scheme: dark)" srcset="img/desk-dark.webp"><img src="img/desk-light.webp" width="2000" height="1250" loading="lazy" alt="A session in the Agent Desk project. The terminal shows Claude finding the style for session names, changing a font size from 13 px to 15 px, saving the change in git, and rebuilding the page."></picture>
+      </div>
+    </figure>
+
+    <div class="safe tight">
+      <div class="rv"><b>Nothing is lost</b>Every change is saved in git. <code>agentdesk reset-mods</code> puts the desk back to the release you installed, and keeps your changes in a branch.</div>
+      <div class="rv" style="--i:1"><b>Upgrades are careful</b><code>./install.sh</code> stops when you changed the code, so an upgrade never erases your work.</div>
+      <div class="rv" style="--i:2"><b>Sharing is your call</b>Nothing leaves your Mac until you ask. Sharing a change needs the <code>gh</code> tool, and it forks the project on GitHub.</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRIVATE -->
+<section id="private">
+  <div class="wrap">
+    <div class="center">
+      <p class="eyebrow rv">Private by design</p>
+      <h2 class="rv" style="--i:1">It stays on your Mac.</h2>
+      <p class="lede rv" style="--i:2">Agent Desk is a small server and a window on your own computer. Nobody else can reach it.</p>
+    </div>
+    <div class="priv">
+      <div class="card rv"><h3>Only your Mac</h3><p>The desk listens on <code>127.0.0.1</code>, an address no other computer can reach. Every request needs a sign-in the desk gives only to your app.</p></div>
+      <div class="card rv" style="--i:1"><h3>No account, no cloud</h3><p>There is nothing to sign up for. The desk itself talks only to your own Mac. Claude Code talks to Anthropic as it always does.</p></div>
+      <div class="card rv" style="--i:2"><h3>Your data, in plain files</h3><p>Notes, tasks, and the session list live in <code>~/.local/state/agentdesk</code>. Your conversations stay in <code>~/.claude</code>, where Claude Code keeps them.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- INSTALL -->
+<section id="install" class="alt">
+  <div class="wrap center">
+    <p class="eyebrow rv">Install</p>
+    <h2 class="rv" style="--i:1">Three lines in Terminal.</h2>
+    <p class="lede rv" style="--i:2">The installer tells you what it will do before it does it.</p>
+
+    <div class="req">
+      <div class="rv"><b>A Mac</b>With macOS 14 (Sonoma) or newer.</div>
+      <div class="rv" style="--i:1"><b>Claude Code, signed in</b>Install it, then run <code>claude</code> once.</div>
+      <div class="rv" style="--i:2"><b>An internet connection</b>The installer gets <code>tmux</code> and one Python package.</div>
+    </div>
+
+    <div class="codebox rv">
+      <div class="codebar"><span>Terminal</span><button class="copy" id="copy" type="button" aria-live="polite">Copy</button></div>
+<pre id="cmd"><span class="p">$ </span>git clone https://github.com/hussamh10/desk.git
+<span class="p">$ </span>cd desk
+<span class="p">$ </span>./install.sh</pre>
+    </div>
+    <p class="after rv">Then open <b>Agent Desk</b> from <code>~/Applications</code>.</p>
+    <p class="tight rv">If macOS asks to install the command line tools, let it, then run the three lines again. To upgrade later: <code>cd desk &amp;&amp; git pull &amp;&amp; ./install.sh</code>. Your notes and sessions stay.</p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap center">
+    <p class="eyebrow rv">Questions</p>
+    <h2 class="rv" style="--i:1">Good to know.</h2>
+    <div class="faq rv">
+      <details>
+        <summary>Is it free and open source?</summary>
+        <p>There is no price and no sign-up. The source is on <a href="https://github.com/hussamh10/desk">GitHub</a>, so you can read it, change it, and send a pull request. Claude Code has its own account and plan, which Agent Desk does not change.</p>
+      </details>
+      <details>
+        <summary>Does it need an account?</summary>
+        <p>No. Agent Desk has no account of its own. You need Claude Code signed in, as you do today.</p>
+      </details>
+      <details>
+        <summary>Does it work with my existing Claude Code setup?</summary>
+        <p>Yes. It starts the same <code>claude</code> program you use, and it does not change <code>~/.claude</code>. Your conversations stay in Claude Code, so you can resume them there too.</p>
+      </details>
+      <details>
+        <summary>Can I uninstall it?</summary>
+        <p>Yes. Run <code>./install.sh uninstall</code> from the folder you cloned, or <code>~/AgentDesk/install.sh uninstall</code>. It removes the app, <code>~/AgentDesk</code>, and the <code>agentdesk</code> command. It asks before it removes your data.</p>
+      </details>
+      <details>
+        <summary>What if a change I ask for breaks the desk?</summary>
+        <p>Ask Claude to undo it, or run <code>agentdesk reset-mods</code> in Terminal. That puts the desk back to the release you installed. Your changes are kept in a git branch.</p>
+      </details>
+      <details>
+        <summary>Does it run on Windows or Linux?</summary>
+        <p>Not now. Agent Desk is a Mac app and needs macOS 14 or newer.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/icon.png" alt="" width="26" height="26">Agent Desk</a>
+    <a href="https://github.com/hussamh10/desk">GitHub</a>
+    <a href="#install">Install</a>
+    <span class="grow"></span>
+    <span>Not affiliated with Anthropic.</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var d=document.documentElement;
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // reveal on scroll: content shows by default; this only adds a gentle fade when motion is fine
+  if(!reduce&&'IntersectionObserver' in window){
+    d.classList.add('js');
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -6% 0px',threshold:.06});
+    document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
+  }
+  // copy button
+  var btn=document.getElementById('copy');
+  var text='git clone https://github.com/hussamh10/desk.git\ncd desk\n./install.sh';
+  function done(){btn.textContent='Copied';btn.classList.add('ok');setTimeout(function(){btn.textContent='Copy';btn.classList.remove('ok');},1800);}
+  function fallback(){var t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(e){btn.textContent='Press Cmd+C';}document.body.removeChild(t);}
+  btn.addEventListener('click',function(){
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,fallback);}else{fallback();}
+  });
+})();
+</script>
+</body>
+</html>
