@@ -1,0 +1,60 @@
+/* ---------- the thread status circle (status.js) ---------- */
+.stc{display:inline-flex;flex:none;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;line-height:0}
+.stc:hover,.stc:focus-visible{background:var(--hover3);box-shadow:0 0 0 3px var(--hover3)}
+.stc svg{pointer-events:none}
+.th-title .stc{margin-top:4px;align-self:flex-start}
+.trow .stc,.sc-pin .stc{margin-top:0}
+
+/* ---------- Back button, count of active sessions, the Recent group (nav.js, live.js) ---------- */
+.wback:disabled{opacity:.35;cursor:default;background:none}
+#whome{padding-left:6px;gap:4px}
+.sbtn .scnt .scw{font-weight:400}
+body.scol-compact .sbtn .scnt .scw{display:none}
+.rc-grp{margin-top:4px;border-top:1px solid var(--rulefaint);padding-top:4px}
+.rc-tog{display:flex;align-items:center;gap:6px;width:100%;padding:6px 10px;border-radius:8px;font-size:13px;font-weight:600;color:var(--ink2)}
+.rc-tog:hover{background:var(--hover1)}
+.rc-tog .chev{color:var(--grey)}
+.rc-tog .rc-t{font-weight:600}
+.srw.rc .srp,.srw.rc .srh{color:var(--ink2)}
+.srw.rc>svg *{stroke:var(--icon)}
+.tc-col .rc-grp ul{list-style:none;margin:0;padding:0}
+
+/* ---------- the open threads in the far-right column (cols.js) ---------- */
+#scol .sc-ths{border-top:0;border-bottom:1px solid var(--rule);margin:4px 0 2px;padding-bottom:6px;max-height:40%}
+.sc-pin .stc svg{width:14px;height:14px}
+
+/* ---------- the status menu (status.js) ---------- */
+#pmenu{position:fixed;z-index:60;min-width:188px;background:var(--pop);border:1px solid var(--rule);border-radius:12px;box-shadow:0 8px 30px var(--shadow);padding:5px}
+#pmenu button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:6px 9px;border-radius:8px;font-size:13.5px;color:var(--ink)}
+#pmenu button:hover,#pmenu button:focus{background:var(--fill1);outline:none}
+#pmenu button:focus-visible{box-shadow:inset 0 0 0 2px var(--blue-ring)}
+#pmenu .stm-n{flex:1}
+#pmenu .stm-ck{width:14px;height:14px;color:var(--blue);display:flex}
+#pmenu .stm-head{padding:5px 9px 3px;font-size:11.5px;font-weight:600;color:var(--grey)}
+#pmenu .stm-sep{height:1px;background:var(--rule);margin:4px 6px}
+#pmenu .stm-sec{color:var(--ink2);font-size:13px}
+#pmenu .stm-sec svg *{stroke:var(--grey)}
+
+/* ---------- the thread list of the Overview page (plan.js): compact, sorted by status ---------- */
+.tl-head{display:flex;align-items:center;gap:8px;padding:12px 10px 4px}
+.tl-t{font-size:12px;font-weight:600;color:var(--grey)}
+.tl-head .sortbtn{font-size:12px;font-weight:400;color:var(--grey2);padding:1px 6px}
+.tl-sp{flex:1}
+.tl-new{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--blue);padding:2px 8px;border-radius:7px}
+.tl-new:hover{background:var(--blue-soft)}
+.tl-row.srow{min-height:28px;padding:3px 10px;gap:9px;font-size:14px;border-radius:7px}
+.tl-row.srow::after{display:none!important}
+.tl-row .nm{flex:0 1 auto}
+.tl-row.parked .nm{color:var(--grey)}
+.tl-tk{flex:none;font-size:12px;color:var(--grey2);font-variant-numeric:tabular-nums}
+.tl-m{margin-left:auto;flex:none;font-size:12px;color:var(--grey2);font-variant-numeric:tabular-nums;padding-left:8px}
+.tl-div{height:1px;background:var(--chip);margin:4px 10px}
+.tl-closed{display:block;font-size:12px;color:var(--grey);padding:4px 10px;margin:6px 0 0;border-radius:7px}
+.tl-closed:hover{color:var(--ink);background:var(--hover1)}
+.tl-closed.open{color:var(--ink2)}
+.tl-fin .tl-row .nm{color:var(--grey)}
+.tl-empty{font-size:13px;color:var(--grey2);padding:4px 10px;margin:0}
+.tc-col .trow .tl-tk{flex:none}
+#pmenu .pm-ic{width:16px;height:16px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--ink2)}
+#pmenu .pm-em{font-size:13px;line-height:1;filter:grayscale(1)}
+#pmenu .stm-danger,#pmenu .stm-danger .pm-ic{color:var(--danger)}

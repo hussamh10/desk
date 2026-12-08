@@ -1,0 +1,183 @@
+#!/bin/sh
+# agentdesk: open Agent Desk. Starts the desk server when it is not running.
+#
+#   agentdesk             open the Mac app ("Agent Desk.app" in ~/Applications) when it is installed; otherwise the browser
+#   agentdesk web         start the server if needed, sign the browser in, open the page in the browser
+#   agentdesk status      say whether the server runs, and list the sessions tmux holds (Claude sessions d-<id>, and the plain shells s-<project>-<hash> below them)
+#   agentdesk stop        stop the server. Claude sessions keep running inside tmux.
+#   agentdesk attach      list sessions; `agentdesk attach <name>` opens one in this terminal
+#   agentdesk rebuild     after you changed the desk's code: rebuild the page, rebuild and reinstall the Mac app, restart the server
+#   agentdesk reset-mods  put the desk back to the release you installed. Your changes are kept in a git branch and a stash.
+#   agentdesk version     print the version and the upstream address
+#   agentdesk note "x"    inside a desk session: add a dated note to Claude's own notepad for the session's thread (the user's notes are separate)
+#   agentdesk task add "x" | agentdesk task add --under "parent text or number" "x" | agentdesk task start "x or number" | agentdesk task done "x or number"
+#                  inside a desk session: add a task (or a subtask under a task), mark a task or subtask active, or tick one (nothing else)
+#   agentdesk log [today|yesterday|week|YYYY-MM-DD|YYYY-MM-DD..YYYY-MM-DD] [--json]
+#                  what you worked on, by day, project and thread, from the day log the server keeps in $STATE/log. Reads the files; the server need not run.
+#
+# DESK_NO_OPEN=1 prints the one-time sign-in link and opens nothing. The app uses it.
+# The server listens on 127.0.0.1:8725 only. Its files are in ~/.local/state/agentdesk.
+# Names and ids of this desk (the server, the page build, and the Mac app each keep a copy: server.py, build/build.py, app/build.sh, app/Sources/Desk/Config.swift).
+APP_NAME="Agent Desk"
+APP_ID="agentdesk"
+APP_BUNDLE_ID="local.agent-desk-share"
+DEFAULT_PORT=8725
+SELF="$0"; [ -L "$SELF" ] && SELF=$(readlink "$SELF")      # ~/.local/bin/agentdesk links here
+DIR=$(cd "$(dirname "$SELF")/.." && pwd)                   # the folder that holds server.py (~/AgentDesk once installed)
+STATE="${DESK_STATE:-$HOME/.local/state/$APP_ID}"
+PORT="${DESK_PORT:-$DEFAULT_PORT}"
+SOCK="${DESK_SOCK:-$APP_ID}"
+URL="http://127.0.0.1:$PORT"
+APP="${DESK_APP:-$HOME/Applications/$APP_NAME.app}"
+PY="$DIR/.venv/bin/python"; [ -x "$PY" ] || PY=python3
+# tmux: Finder starts the app with a bare PATH, so look in the usual places too
+PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
+TM="tmux -L $SOCK -f $DIR/tmux.conf"
+mkdir -p "$STATE" && chmod 700 "$STATE"
+
+up() { curl -s -m 2 "$URL/api/ping" 2>/dev/null | grep -q '"desk"'; }
+
+case "${1:-open}" in
+  status)
+    if up; then echo "Server: running at $URL"; else echo "Server: not running"; fi
+    $TM list-sessions -F '#{session_name}  #{?#{m:s-*,#{session_name}},plain shell (not a Claude session),state=#{@desk_state}}  attached=#{session_attached}' 2>/dev/null || echo "Sessions: none"
+    ;;
+  stop)
+    [ -f "$STATE/server.pid" ] && kill "$(cat "$STATE/server.pid")" 2>/dev/null && echo "Server stopped. Sessions keep running in tmux." || echo "Server was not running."
+    rm -f "$STATE/server.pid"
+    ;;
+  attach)
+    if [ -n "$2" ]; then exec $TM attach-session -t "=$2"; fi
+    $TM list-sessions -F '#{session_name}' 2>/dev/null || echo "Sessions: none"
+    ;;
+  version)
+    ( . "$DIR/VERSION" 2>/dev/null; echo "$APP_NAME ${VERSION:-unknown}"; echo "Upstream: ${UPSTREAM:-unknown}"; echo "Folder: $DIR" ) ;;
+  rebuild)
+    echo "Rebuilding the page ..."
+    "$PY" "$DIR/build/build.py" || { echo "The page build failed. Nothing else was changed."; exit 1; }
+    if command -v swift >/dev/null 2>&1 && [ -z "$DESK_NO_APP" ]; then
+      echo "Rebuilding the Mac app (about a minute) ..."
+      LOGF=$(mktemp)
+      if "$DIR/app/build.sh" >"$LOGF" 2>&1; then
+        if lsappinfo find "bundleid=$APP_BUNDLE_ID" 2>/dev/null | grep -q .; then osascript -e "tell application id \"$APP_BUNDLE_ID\" to quit" >/dev/null 2>&1; sleep 1; fi    # quits the app only; the sessions keep running
+        mkdir -p "$(dirname "$APP")" && rm -rf "$APP" && cp -R "$DIR/app/$APP_NAME.app" "$APP"
+        echo "Mac app installed: $APP"
+      else
+        echo "The Mac app build failed. The last lines:"; tail -n 15 "$LOGF"
+        echo "The page is rebuilt. The old Mac app is kept."
+      fi
+      rm -f "$LOGF"
+    else
+      echo "Skipping the Mac app (swift is not installed, or DESK_NO_APP is set)."
+    fi
+    echo "Restarting the server. Your sessions keep running ..."
+    "$0" stop >/dev/null
+    i=0; while up && [ $i -lt 25 ]; do i=$((i+1)); sleep 0.2; done
+    if [ -z "$DESK_NO_OPEN" ]; then exec "$0" open; else exec "$0" web; fi ;;
+  reset-mods)
+    # Put the desk back to the release that install.sh made. Nothing is deleted: committed changes stay on a branch, uncommitted ones go to a stash.
+    cd "$DIR" || exit 1
+    if [ ! -d .git ] || ! git rev-parse --verify -q release >/dev/null 2>&1; then echo "This folder has no release to go back to (no git repository, or no 'release' tag)." >&2; exit 1; fi
+    echo "This puts $DIR back to the release you installed."
+    echo "Your own changes are not deleted: committed ones stay on a new branch, and uncommitted ones go to a git stash."
+    printf "Continue? [y/N] "; read -r ans
+    case "$ans" in y|Y|yes|YES) ;; *) echo "Nothing changed."; exit 0 ;; esac
+    ts=$(date +%Y%m%d-%H%M%S)
+    saved=""
+    if [ -n "$(git status --porcelain)" ]; then
+      git stash push -u -m "agentdesk reset-mods $ts" >/dev/null && saved="yes"
+    fi
+    git branch "mods-$ts" HEAD >/dev/null 2>&1
+    git reset -q --hard release
+    echo "Done. The desk is at the release again."
+    echo "Your committed changes are on the branch mods-$ts:  git -C \"$DIR\" log mods-$ts"
+    [ -n "$saved" ] && echo "Your uncommitted changes are in a stash:  git -C \"$DIR\" stash list   (get them back with: git -C \"$DIR\" stash pop)"
+    echo "Now run: agentdesk rebuild" ;;
+  open|web)
+    if [ "${1:-open}" = open ] && [ -z "$DESK_NO_OPEN" ] && [ -d "$APP" ]; then
+      # pass the desk settings on: a running app keeps its own, and the app reads these at launch
+      exec open "$APP" --env "DESK_PORT=$PORT" --env "DESK_SOCK=$SOCK" --env "DESK_STATE=$STATE"
+    fi
+    # A server started before the last change to server.py runs old code: restart it.
+    # The Claude sessions live in tmux, so they survive the restart.
+    if up && [ -f "$STATE/server.pid" ] && [ "$DIR/server.py" -nt "$STATE/server.pid" ]; then
+      kill "$(cat "$STATE/server.pid")" 2>/dev/null
+      i=0; while up && [ $i -lt 25 ]; do i=$((i+1)); sleep 0.2; done
+    fi
+    if ! up; then
+      nohup "$PY" "$DIR/server.py" >> "$STATE/server.log" 2>&1 &
+      echo $! > "$STATE/server.pid"
+      i=0; while ! up; do i=$((i+1)); [ $i -gt 100 ] && { echo "The server did not start. See $STATE/server.log"; exit 1; }; sleep 0.2; done
+    fi
+    ( umask 077; head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' > "$STATE/nonce" )
+    LINK="$URL/login?n=$(cat "$STATE/nonce")"
+    if [ -n "$DESK_NO_OPEN" ]; then echo "$LINK"; else open "$LINK"; fi
+    ;;
+  note)
+    # agentdesk note "<text>": add a dated note to Claude's own notepad for this session's thread (shown in the tab "Claude's notes"). Only inside a desk session.
+    if [ -z "$DESK_NAME" ]; then echo "agentdesk note works only inside a desk session. DESK_NAME is not set here." >&2; exit 2; fi
+    shift
+    text="$*"
+    if [ -z "$text" ] && [ ! -t 0 ]; then text=$(cat); fi
+    if [ -z "$text" ]; then echo 'Usage: agentdesk note "<text>"' >&2; exit 2; fi
+    if [ "$(printf %s "$text" | wc -m | tr -d ' ')" -gt 4000 ]; then echo "A note is 4000 characters at most." >&2; exit 2; fi
+    token=$(cat "$STATE/token" 2>/dev/null)
+    if [ -z "$token" ]; then echo "No desk token in $STATE. Is the desk server set up?" >&2; exit 1; fi
+    body=$(printf %s "$text" | python3 -c 'import json,os,sys; print(json.dumps({"name": os.environ["DESK_NAME"], "text": sys.stdin.read()}))') || exit 1
+    out=$(mktemp) || exit 1
+    code=$(printf %s "$body" | curl -s -m 8 -o "$out" -w '%{http_code}' -X POST "$URL/api/note" \
+      -H "Cookie: desk_$PORT=$token" -H 'X-Desk: 1' -H 'Content-Type: application/json' --data-binary @-)
+    msg=$(python3 -c 'import json,sys
+try: d=json.load(open(sys.argv[1]))
+except Exception: d={}
+print(d.get("error") or (("Note added to Claude notes for " + ("the overview" if d.get("thread")=="_overview" else "thread " + str(d.get("thread")))) if d.get("ok") else ""))' "$out")
+    rm -f "$out"
+    if [ "$code" = 200 ]; then echo "$msg"; exit 0; fi
+    echo "Note not saved (${code:-no answer}): ${msg:-the desk server did not answer}" >&2; exit 1 ;;
+  task)
+    # agentdesk task add [--under "<text or number>"] "<text>" | agentdesk task start "<text or number>" | agentdesk task done "<text or number>": change the task list of this session's thread.
+    # Only inside a desk session. Add, start (mark active) and tick only: no delete, no edit, no reorder.
+    USAGE='Usage: agentdesk task add [--under "<text or number>"] "<text>"  |  agentdesk task start "<text or number>"  |  agentdesk task done "<text or number>"'
+    if [ -z "$DESK_NAME" ]; then echo "agentdesk task works only inside a desk session. DESK_NAME is not set here." >&2; exit 2; fi
+    op="$2"; { [ "$op" = add ] || [ "$op" = done ] || [ "$op" = start ]; } || { echo "$USAGE" >&2; exit 2; }
+    shift 2
+    under=""; has_under=0
+    if [ "$op" = add ]; then
+      case "$1" in
+        --under) [ $# -ge 2 ] || { echo "$USAGE" >&2; exit 2; }; under="$2"; has_under=1; shift 2 ;;
+        --under=*) under="${1#--under=}"; has_under=1; shift ;;
+      esac
+      if [ "$has_under" = 1 ] && [ -z "$(printf %s "$under" | tr -d ' ')" ]; then echo "--under needs the text or the number of a task." >&2; exit 2; fi
+    fi
+    text="$*"
+    if [ "$op" = add ] && [ "${1#--}" != "$1" ] && [ "$1" != "--" ]; then echo "Unknown option: $1" >&2; echo "$USAGE" >&2; exit 2; fi
+    if [ -z "$text" ]; then echo "$USAGE" >&2; exit 2; fi
+    if [ "$(printf %s "$text" | wc -m | tr -d ' ')" -gt 300 ]; then echo "A task is 300 characters at most." >&2; exit 2; fi
+    token=$(cat "$STATE/token" 2>/dev/null)
+    if [ -z "$token" ]; then echo "No desk token in $STATE. Is the desk server set up?" >&2; exit 1; fi
+    body=$(printf %s "$text" | OP="$op" UNDER="$under" python3 -c 'import json,os,sys
+t=sys.stdin.read(); b={"name": os.environ["DESK_NAME"], "op": os.environ["OP"]}
+u=os.environ.get("UNDER","").strip()
+if os.environ["OP"] in ("done","start") and t.strip().isdigit(): b["n"]=int(t.strip())
+else: b["text"]=t
+if u: b["under"]=int(u) if u.isdigit() else u
+print(json.dumps(b))') || exit 1
+    out=$(mktemp) || exit 1
+    code=$(printf %s "$body" | curl -s -m 8 -o "$out" -w '%{http_code}' -X POST "$URL/api/task" \
+      -H "Cookie: desk_$PORT=$token" -H 'X-Desk: 1' -H 'Content-Type: application/json' --data-binary @-)
+    msg=$(python3 -c 'import json,sys
+try: d=json.load(open(sys.argv[1]))
+except Exception: d={}
+op=d.get("op"); what="Subtask" if d.get("sub") else "Task"
+lead={"add": what+" added", "done": what+" ticked", "start": what+" started (active)"}.get(op,"")
+under=(" under: "+d["parent"]) if op=="add" and d.get("parent") else ""
+print(d.get("error") or (lead+": "+d["text"]+under+" ("+str(d["open"])+" not done)" if d.get("ok") else ""))' "$out")
+    rm -f "$out"
+    if [ "$code" = 200 ]; then echo "$msg"; exit 0; fi
+    echo "Task not changed (${code:-no answer}): ${msg:-the desk server did not answer}" >&2; exit 1 ;;
+  log)
+    # agentdesk log: the weekly-review summary of the day log (daylog.py). It reads $STATE/log/*.jsonl directly, so it works outside a desk session and with no server.
+    shift
+    DESK_STATE="$STATE" exec "$PY" "$DIR/daylog.py" "$@" ;;
+  *) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//' ;;
+esac

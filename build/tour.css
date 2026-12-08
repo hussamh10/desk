@@ -1,0 +1,27 @@
+/* tour.css: the first-run tours. Blue callouts (the page's accent blue, white text) with an arrow, and a soft ring around the target. */
+#tourov{position:fixed;inset:0;z-index:90;background:transparent}
+#tourov[hidden]{display:none}
+#tourring{position:fixed;border-radius:12px;pointer-events:none;box-shadow:0 0 0 2px var(--blue-solid),0 0 0 7px var(--blue-ring),0 0 0 9999px rgba(0,0,0,.2);transition:left .18s,top .18s,width .18s,height .18s}
+#tourbub{position:fixed;width:300px;max-width:calc(100vw - 20px);box-sizing:border-box;padding:14px 16px 12px;border-radius:14px;background:var(--blue-solid);color:var(--on-blue);box-shadow:0 10px 32px rgba(0,0,0,.28);font-size:13.5px;line-height:1.4}
+.tr-n{font-size:11.5px;font-weight:600;letter-spacing:.02em;opacity:.8}
+.tr-h{font-size:15px;font-weight:700;margin:3px 0 4px}
+.tr-t{margin:0 0 12px}
+.tr-b{display:flex;align-items:center;gap:8px}
+.tr-sp{flex:1}
+.tr-skip{font-size:12.5px;color:var(--on-blue);opacity:.85;padding:4px 2px;text-decoration:underline;text-underline-offset:2px}
+.tr-skip:hover{opacity:1}
+.tr-btn{font-size:13px;font-weight:600;padding:5px 13px;border-radius:99px;background:rgba(255,255,255,.2);color:var(--on-blue)}
+.tr-btn:hover:not(:disabled){background:rgba(255,255,255,.32)}
+.tr-btn:disabled{opacity:.4;cursor:default}
+.tr-btn.tr-go{background:#fff;color:#0F57B8}
+.tr-btn.tr-go:hover{background:#EAF2FF}
+#tourbub button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#tourarrow{position:absolute;width:14px;height:14px;background:var(--blue-solid);transform:rotate(45deg);display:none}
+#tourarrow.bottom{display:block;top:-7px;margin-left:-7px}
+#tourarrow.top{display:block;bottom:-7px;margin-left:-7px}
+#tourarrow.right{display:block;left:-7px;margin-top:-7px}
+#tourarrow.left{display:block;right:-7px;margin-top:-7px}
+#tourbtn,#tourbtn2{font-weight:600}
+#tourbtn2{padding:0 7px}
+#tourbtn{margin-right:6px}
+#homearea{margin-left:6px}

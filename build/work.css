@@ -1,0 +1,48 @@
+/* ---------- the notes tabs (work view) and the Feedback box ---------- */
+.npane{margin-top:22px}
+.sn-stat{font-size:12px;color:var(--grey)}
+.sn-stat.bad{color:var(--danger)}
+.sn-state{margin:0 0 12px;padding:10px 12px 8px;border-radius:var(--r);background:var(--blue-tint);border:1px solid var(--blue-tint-rule)}
+.sn-state .lab{color:var(--blue);display:flex;gap:8px;align-items:baseline;font-size:12px;font-weight:600;margin-bottom:3px}
+.sn-state .lab span{color:var(--grey)}
+.sn-state .ed{font-size:14.5px;color:var(--ink)}
+.sn-in{display:block;width:100%;border:0;border-radius:10px;background:var(--fill0);padding:9px 12px;font:inherit;font-size:14px;line-height:1.45;color:var(--ink);resize:none;min-height:42px;max-height:220px;overflow-y:auto}
+.sn-in:focus{outline:none;background:var(--field);box-shadow:0 0 0 2px var(--blue-ring)}
+.sn-in::placeholder{color:var(--grey2)}
+.sn-hint{font-size:11.5px;color:var(--grey2);margin:4px 2px 8px}
+.sn-hint code{font-size:11px;background:var(--chip);border-radius:4px;padding:0 4px}
+.sn-tabs{display:flex;align-items:center;gap:2px;margin:6px 0 10px;border-bottom:1px solid var(--rule)}
+.sn-tab{font-size:13px;color:var(--grey);padding:5px 10px 7px;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.sn-tab:hover{color:var(--ink)}
+.sn-tab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--blue)}
+.sn-cnt{font-size:11.5px;color:var(--grey);font-weight:400}
+.sn-tabs .sn-stat{margin-left:auto;padding-right:2px}
+.sn-text.ro{cursor:default}
+.sn-text.ro:hover{background:transparent}
+.sn-list{list-style:none;margin:0;padding:0}
+.sn{padding:9px 0 8px;border-top:1px solid var(--rulefaint)}
+.sn-meta{display:flex;align-items:center;gap:8px;min-height:22px}
+.sn-ts{font-size:12px;color:var(--grey);font-variant-numeric:tabular-nums;flex:1}
+.sn.earlier .sn-ts{font-weight:600}
+.sn-acts{display:flex;gap:2px}
+.sn-b{font-size:12px;color:var(--grey2);padding:1px 7px;border-radius:6px;white-space:nowrap}
+.sn:hover .sn-b,.sn:focus-within .sn-b{color:var(--grey)}
+.sn-b:hover{background:var(--chip);color:var(--ink)!important}
+.sn-b[data-sn="del"]:hover{background:var(--danger-soft);color:var(--danger)!important}
+.sn-text{white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.5;color:var(--ink);border-radius:6px;padding:2px 6px;margin:0 -6px;outline:none;cursor:text;min-height:1.5em}
+.sn-text:hover{background:var(--field)}
+.sn-text:focus{background:var(--tint-focus);box-shadow:0 0 0 2px var(--blue-ring)}
+.sn.earlier .sn-text{color:var(--ink2)}
+.sn-empty{font-size:13px;color:var(--grey2);padding:10px 0}
+
+#fbox{position:fixed;top:58px;right:20px;width:340px;max-width:calc(100vw - 24px);z-index:7;background:var(--pop);border:1px solid var(--rule);border-radius:12px;box-shadow:0 8px 30px var(--shadow);padding:10px}
+#fbox[hidden]{display:none}
+body.work #fbox{top:var(--sptop,80px);right:auto;width:min(340px,calc(var(--nw,380px) - 20px));left:calc(var(--rl,700px) + var(--nw,380px) - min(340px,calc(var(--nw,380px) - 20px)) - 10px)}
+#fbtext{display:block;width:100%;border:0;border-radius:8px;background:var(--fill0);padding:8px 10px;font:inherit;font-size:14px;line-height:1.45;color:var(--ink);resize:none;min-height:68px}
+#fbtext:focus{outline:none;background:var(--field);box-shadow:0 0 0 2px var(--blue-ring)}
+#fbtext::placeholder{color:var(--grey2)}
+.fb-foot{display:flex;align-items:center;gap:6px;margin-top:8px}
+.fb-ctx{font-size:11.5px;color:var(--grey);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fb-foot .tsp{flex:1}
+.fb-foot .btn.sm{background:var(--blue-solid);color:var(--on-blue)}
+.fb-foot .btn.sm:hover{background:var(--blue-solid-hover)}

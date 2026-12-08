@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent desk · Things-like v4</title>
+<style>
+:root{
+  --blue:#1A7CF9; --blue-soft:#E7F0FD; --sel:#E3E8EF;
+  --yellow:#FFD400; --yellow-soft:#FFF8D6; --yellow-ink:#8A6D00;
+  --ink:#1C1C1E; --ink2:#3C3C43; --grey:#8E8E93; --grey2:#B8B8BD; --rule:#E5E5EA;
+  --side:#F5F6F7; --bg:#FFFFFF;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:8px}
+svg{display:block;flex:none}
+
+/* header */
+.top{height:52px;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid var(--rule);background:#fff;position:sticky;top:0;z-index:5}
+.brand{font-weight:600;font-size:14px;color:var(--ink2)}
+.top .sp{flex:1}
+.tag{font-size:12px;color:var(--grey);border:1px solid var(--rule);border-radius:99px;padding:2px 9px}
+.tag.st{color:var(--blue);border-color:#CFE1FD;background:var(--blue-soft)}
+
+/* marks */
+.mark{width:18px;height:18px}
+.spin{animation:spin 1.6s linear infinite;transform-origin:50% 50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* home */
+.home{max-width:980px;margin:0 auto;padding:36px 32px 80px}
+.today{margin-bottom:44px}
+.h-today{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:700;margin:0 0 10px}
+.today ul{list-style:none;margin:0;padding:0}
+.trow{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;border-radius:8px}
+.trow:hover{background:#F7F7F9}
+.trow .proj{font-size:13px;color:var(--grey);min-width:0;white-space:nowrap}
+.trow .tn{font-weight:500;white-space:nowrap}
+.trow .msg{flex:1;min-width:0;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.age{font-size:13px;color:var(--grey);white-space:nowrap;font-variant-numeric:tabular-nums}
+.yel{background:var(--yellow-soft);color:var(--yellow-ink);font-size:12px;font-weight:600;border-radius:99px;padding:1px 8px;white-space:nowrap}
+
+.area{margin-bottom:36px}
+.area h2{font-size:15px;font-weight:700;margin:0 0 14px;padding-bottom:7px;border-bottom:1px solid var(--rule);display:flex;align-items:baseline;gap:8px;text-transform:capitalize}
+.area h2 .n{font-weight:400;font-size:13px;color:var(--grey)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:6px;padding:14px 16px 13px;border-radius:var(--r);background:#FAFAFB;border:1px solid transparent;min-height:112px;transition:box-shadow .15s}
+.card:hover{background:#F4F5F7}
+.ch{display:flex;align-items:center;gap:8px}
+.ch .nm{font-weight:700;font-size:15px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .stl{font-size:13.5px;color:var(--ink2);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .stl.empty{color:var(--grey2)}
+.cf{margin-top:auto;display:flex;gap:6px;align-items:center;padding-top:4px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px 2px 6px;white-space:nowrap}
+.pill.quiet{background:none;color:var(--grey2);font-weight:400;padding-left:0}
+.dot{width:8px;height:8px;border-radius:50%}
+
+/* project */
+.proj-view{display:grid;grid-template-columns:300px 1fr;height:calc(100vh - 52px)}
+.side{background:var(--side);border-right:1px solid #ECECEF;overflow:auto;padding:14px 10px 24px}
+.main{overflow:auto}
+.back{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--blue);padding:4px 8px;border-radius:8px}
+.back:hover{background:var(--blue-soft)}
+.phead{max-width:700px;margin:0 auto;padding:30px 40px 0}
+.crumb{font-size:12px;color:var(--grey);text-transform:capitalize;margin-bottom:4px}
+.ptitle{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:700;margin:0}
+.ptitle .age{font-size:14px;font-weight:400;margin-left:4px}
+.pstatus{color:var(--ink2);margin:6px 0 0}
+.pstatus.empty{color:var(--grey2)}
+.pane{max-width:700px;margin:0 auto;padding:22px 40px 80px}
+
+.sgroup{margin-top:18px}
+.sgroup:first-child{margin-top:4px}
+.slabel{font-size:12px;font-weight:600;color:var(--grey);padding:0 10px 4px;display:flex;justify-content:space-between}
+.srow{display:flex;align-items:center;gap:10px;width:100%;padding:6px 10px;border-radius:8px;font-size:14px;min-height:32px}
+.srow:hover{background:#ECEDF0}
+.srow.sel{background:var(--sel)}
+.srow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow.parked .nm{color:var(--grey)}
+.srow.done .nm{color:var(--grey)}
+.srow .cnt{font-size:12px;color:var(--grey)}
+.toggle .chev{transition:transform .15s;color:var(--grey)}
+.toggle.open .chev{transform:rotate(90deg)}
+.newt{color:var(--blue);margin-top:14px}
+.newt:hover{background:var(--blue-soft)}
+.empty-s{font-size:13px;color:var(--grey2);padding:4px 10px}
+
+/* right pane content */
+.ov h3{font-size:15px;font-weight:700;margin:26px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+.ov h3:first-child{margin-top:0}
+.ov p{margin:0 0 10px;color:var(--ink2)}
+.ov ul{margin:0 0 10px;padding:0;list-style:none}
+.ov li{position:relative;padding-left:18px;margin-bottom:6px;color:var(--ink2)}
+.ov li::before{content:"";position:absolute;left:3px;top:.62em;width:6px;height:6px;border-radius:50%;border:1.5px solid var(--grey2)}
+.tlink{display:inline-flex;align-items:center;gap:4px;vertical-align:baseline;background:var(--blue-soft);color:var(--blue);font-size:13px;font-weight:500;border-radius:99px;padding:0 9px 0 5px;line-height:22px;margin:0 1px}
+.tlink:hover{background:#D6E6FC}
+.tlink svg{width:13px;height:13px}
+.tlink.done{background:#F0F0F2;color:var(--ink2)}
+.tlink.parked{background:#F0F0F2;color:var(--grey)}
+
+.th-title{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;margin:0}
+.chips{display:flex;gap:6px;margin:8px 0 0 32px;flex-wrap:wrap}
+.chip{font-size:12px;border-radius:99px;padding:1px 9px;background:#F0F0F2;color:var(--ink2);text-transform:capitalize}
+.outcome{margin:20px 0 6px;padding:16px 18px;border-radius:var(--r);background:#F4F8FE;border:1px solid #D9E7FC}
+.outcome .lab{font-size:12px;font-weight:600;color:var(--blue);margin-bottom:4px}
+.outcome .txt{font-size:18px;line-height:1.4;font-weight:600;color:var(--ink)}
+.sec{margin-top:24px}
+.sec h4{font-size:13px;font-weight:700;margin:0 0 6px;padding-bottom:5px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:baseline}
+.sec h4 .age{font-weight:400;font-size:12px}
+.sec p{margin:0;color:var(--ink2)}
+.sec p.empty{color:var(--grey2)}
+.sess{list-style:none;margin:0;padding:0}
+.sess li{display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid #F2F2F4}
+.sess li:last-child{border-bottom:0}
+.sess .nm{flex:1;min-width:0}
+.acts{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;border-radius:8px;padding:7px 14px;background:#F0F0F2;color:var(--ink)}
+.btn:hover{background:#E6E6EA}
+.btn.pri{background:var(--blue);color:#fff}
+.btn.pri:hover{background:#0F6DE6}
+.btn.sm{font-size:12.5px;padding:4px 10px;border-radius:99px;color:var(--blue);background:var(--blue-soft)}
+.btn.sm:hover{background:#D6E6FC}
+
+/* v2: compact thread pane, project header in the sidebar */
+.pane{max-width:none;margin:0;padding:30px 44px 60px}
+.pane>.ov{max-width:680px}
+.th-head,.th-purpose,.outcome,.cols,.pane>.sec{max-width:900px}
+.shead{padding:4px 10px 14px;margin-bottom:8px;border-bottom:1px solid #E6E7EA}
+.sname{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
+.sname .nm{flex:1;min-width:0}
+.sstatus{margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--ink2)}
+.sstatus.empty{color:var(--grey2)}
+.th-head{display:flex;align-items:flex-start;gap:16px}
+.th-head .th-title{flex:1;min-width:0;align-items:flex-start}
+.th-head .th-title svg{margin-top:5px}
+.th-st{font-size:13px;font-weight:400;color:var(--grey);white-space:nowrap;margin-left:4px}
+.th-head .acts{margin-top:0;flex:none}
+.th-purpose{margin:6px 0 0 32px;color:var(--ink2)}
+.outcome{margin:18px 0 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}
+.cols.one{grid-template-columns:1fr}
+.blk+.blk{margin-top:16px}
+.blk .lab{font-size:12px;font-weight:600;color:var(--grey);margin-bottom:3px;display:flex;gap:8px;align-items:baseline}
+.blk .lab span{font-weight:400;color:var(--grey2)}
+.blk p{margin:0;color:var(--ink2);font-size:14px}
+.blk p.empty{color:var(--grey2)}
+.blk .sess li{padding:4px 0;font-size:14px;border-bottom:0}
+@media (max-width:1000px){.cols{grid-template-columns:1fr;gap:16px}.th-head{flex-wrap:wrap}.pane{padding:24px}}
+
+/* v2b: everything sits in one central column */
+.top{padding:0 max(20px,calc((100% - 1040px)/2 + 32px))}
+.home{max-width:1040px}
+.proj-view{max-width:1040px;margin:0 auto;padding:22px 32px 0;gap:30px;grid-template-columns:280px minmax(0,1fr);height:auto;min-height:calc(100vh - 52px);align-items:start}
+.side{border:0;border-radius:12px;position:sticky;top:74px;max-height:calc(100vh - 96px);padding:14px 10px 16px}
+.main{overflow:visible}
+.pane{padding:8px 0 60px}
+@media (max-width:1000px){.proj-view{padding:16px 20px 0;gap:20px;grid-template-columns:240px minmax(0,1fr)}.pane{padding:6px 0 40px}}
+/* v2c: editing in place. Edits stay in this browser (localStorage). */
+.ed{outline:none;border-radius:6px;padding:2px 6px;margin:0 -6px;min-height:1.45em;cursor:text;word-break:break-word}
+.ed:hover{background:#F5F6F8}
+.ed:focus{background:#F0F4FA;box-shadow:0 0 0 2px #CFE1FD}
+.ed:empty::before{content:attr(data-ph);color:var(--grey2);font-weight:400}
+.th-title .ed{flex:1;min-width:0}
+.th-meta{display:flex;align-items:center;gap:6px;margin:4px 0 0 32px;font-size:13px;color:var(--grey);flex-wrap:wrap;max-width:900px}
+.st-chip{font-size:12px;border-radius:99px;padding:1px 9px;background:#F0F0F2;color:var(--ink2)}
+.st-chip:hover{background:#E6E6EA}
+.st-chip.on,.st-chip.on:hover{background:var(--blue);color:#fff}
+.th-purpose{margin-top:8px}
+.blk .ed{color:var(--ink2);font-size:14px}
+.outcome .txt .ed:hover,.outcome .txt .ed:focus{background:rgba(255,255,255,.7)}
+.notes{display:block;width:100%;max-width:900px;margin-top:22px;border:0;border-radius:10px;background:#FAFAFB;padding:12px 14px;font:inherit;font-size:14px;line-height:1.5;color:var(--ink);resize:none;min-height:96px;overflow:hidden}
+.notes:focus{outline:none;background:#F5F7FA;box-shadow:0 0 0 2px #CFE1FD}
+.notes::placeholder{color:var(--grey2)}
+.ovta{margin-top:0;min-height:280px;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:13px;line-height:1.6}
+.ov-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;max-width:900px}
+.ov-head .th-title{flex:1}
+.linkbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;min-height:26px;font-size:12px;color:var(--grey);align-items:center}
+.saved{font-size:12px;color:var(--grey);opacity:0;transition:opacity .2s}
+.saved.on{opacity:1}
+button.tag:hover{background:#F4F5F7}
+/* worked on in the last 3 days: white with a hairline, no shadow */
+.card.warm{background:#fff;border-color:var(--rule)}
+.card.warm:hover{background:#FAFAFB}
+/* v3: fixed thread groups, sessions on the overview, rich editing, home edit mode */
+.srow.toggle .glabel{color:var(--grey);font-weight:600;font-size:13px}
+.srow.toggle.none{opacity:.55}
+.srow.archived .nm{color:var(--grey)}
+.sstatus.ed{margin:6px -6px 0}
+.rt{outline:none;position:relative;max-width:680px;min-height:110px;padding:2px 0 20px;color:var(--ink2);cursor:text}
+.rt:focus-visible{outline:none}
+.rt .b{margin:0 0 10px;min-height:1.45em}
+.rt .b.h{font-size:15px;font-weight:700;color:var(--ink);margin:24px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+.rt .b.h:first-child{margin-top:0}
+.rt .b.li{position:relative;padding-left:18px;margin-bottom:6px}
+.rt .b.li::before{content:"";position:absolute;left:3px;top:.62em;width:6px;height:6px;border-radius:50%;border:1.5px solid var(--grey2)}
+.rt.empty::before{content:attr(data-ph);position:absolute;left:0;top:2px;color:var(--grey2);pointer-events:none}
+.rt .tlink{cursor:pointer;user-select:none;-webkit-user-select:none}
+.rt.notes-rt{min-height:84px;max-width:900px;background:#FAFAFB;border-radius:10px;padding:12px 14px;font-size:14px;color:var(--ink)}
+.rt.notes-rt.empty::before{left:14px;top:12px}
+.rt.notes-rt:focus{background:#F5F7FA;box-shadow:0 0 0 2px #CFE1FD}
+.rt.notes-rt .b.h{font-size:14px;margin-top:14px}
+.notes-wrap{margin-top:22px;max-width:900px}
+.notes-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.notes-head .lab{font-size:12px;font-weight:600;color:var(--grey);flex:1}
+.rtbar{display:flex;gap:2px}
+.rtbar button{font-size:12px;color:var(--grey);padding:3px 8px;border-radius:6px}
+.rtbar button:hover{background:#F0F0F2;color:var(--ink)}
+#picker{position:fixed;z-index:20;background:#fff;border:1px solid var(--rule);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.12);padding:4px;width:280px}
+.pk{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border-radius:7px;font-size:13.5px}
+.pk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk.first,.pk:hover{background:var(--blue-soft)}
+.pk.none{color:var(--grey2)}
+.loose{margin-top:8px;padding-top:16px;border-top:1px solid var(--rule);max-width:900px}
+.loose .sess li{flex-wrap:wrap}
+.loose .attach{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:2px 0 6px 26px;font-size:12px;color:var(--grey)}
+.btn.sm.ghost{background:none;color:var(--grey)}
+.btn.sm.ghost:hover{background:#F0F0F2;color:var(--ink)}
+.card.editing{cursor:default}
+.card.editing .ed.nm{flex:1;min-width:0;font-weight:700;font-size:15px;white-space:normal;overflow:visible}
+.card.editing .ed.stl{display:block;overflow:visible;-webkit-line-clamp:unset}
+.grip{cursor:grab;color:var(--grey2);margin-left:-6px;padding:2px;border-radius:4px}
+.grip:hover{color:var(--grey);background:#F0F0F2}
+.card.dragging{opacity:.3}
+.card.drop-before{box-shadow:-4px 0 0 -1px var(--blue)}
+.card.drop-after{box-shadow:4px 0 0 -1px var(--blue)}
+.area.drop-area .grid{outline:2px dashed #CFE1FD;outline-offset:6px;border-radius:10px}
+.card.hiddenp{opacity:.45}
+.card.addp{align-items:center;justify-content:center;border:1.5px dashed var(--rule);background:none;color:var(--blue);font-weight:500;flex-direction:row;gap:6px}
+.card.addp:hover{background:var(--blue-soft)}
+.area h2{align-items:center}
+.area h2 .ed{min-width:60px;text-transform:none}
+.area h2 .tools{margin-left:auto;display:flex;gap:2px}
+.iconbtn{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;color:var(--grey)}
+.iconbtn:hover{background:#F0F0F2;color:var(--ink)}
+.iconbtn[disabled]{opacity:.25;pointer-events:none}
+.homefoot{margin-top:8px}
+/* v4: phases, session and thread management, manual order, undo */
+.crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.menurow{display:flex;gap:5px;flex-wrap:wrap;margin:2px 0 8px}
+.pdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.st-chip.on .pdot{box-shadow:0 0 0 1.5px #fff}
+.sortrow{display:flex;justify-content:space-between;align-items:center;padding:14px 10px 0;font-size:12px;font-weight:600;color:var(--grey)}
+.sortrow + .sgroup{margin-top:6px}
+.sortbtn{font-size:12px;font-weight:400;color:var(--grey);padding:2px 7px;border-radius:6px}
+.sortbtn:hover{background:#ECEDF0;color:var(--ink)}
+.th-meta .tools{margin-left:auto;display:flex;gap:2px}
+.textbtn{font-size:12.5px;color:var(--grey);padding:2px 8px;border-radius:6px}
+.textbtn:hover{background:#F0F0F2;color:var(--ink)}
+.textbtn.danger:hover{color:#C62828;background:#FDECEC}
+.mergerow{margin:8px 0 0 32px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--grey);max-width:900px}
+.sess li{flex-wrap:wrap}
+.sess li[draggable]{cursor:grab}
+.sess .attach{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:2px 0 6px 26px;font-size:12px;color:var(--grey)}
+.rowtools{display:flex}
+.rowtools .iconbtn{color:var(--grey2);width:22px;height:22px}
+.rowtools .iconbtn:hover{color:var(--ink)}
+.srow.drop-into{background:var(--blue-soft);box-shadow:inset 0 0 0 1.5px var(--blue)}
+.srow.drop-above{box-shadow:0 -2px 0 var(--blue)}
+.srow.drop-below{box-shadow:0 2px 0 var(--blue)}
+.attach .tlink{max-width:100%}
+.attach .tlink .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.toast.act{pointer-events:auto}
+.undo{color:var(--blue);font-weight:600;margin-left:4px;padding:2px 8px;border-radius:99px}
+.undo:hover{background:var(--blue-soft)}
+/* toast */
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:#fff;color:var(--ink);border:1px solid var(--rule);
+  box-shadow:0 8px 30px rgba(0,0,0,.12);border-radius:99px;padding:9px 18px;font-size:14px;transition:.2s;pointer-events:none;display:flex;gap:8px;align-items:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:1000px){
+  .proj-view{grid-template-columns:250px 1fr}
+  .phead,.pane{padding-left:24px;padding-right:24px}
+  .home{padding:28px 20px 60px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <span id="backslot"></span>
+  <span class="brand">Desk</span>
+  <span class="sp"></span>
+  <span id="homeslot"></span>
+  <span class="saved" id="saved">Saved</span>
+  <button class="tag" id="resetedits" hidden>Reset edits</button>
+  <span class="tag" id="datatag">Mock data</span>
+  <span class="tag st">Things-like v4</span>
+</header>
+<div id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="picker" hidden></div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+const D = window.DESK;
+const $app = document.getElementById('app');
+const $back = document.getElementById('backslot');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- marks (inline svg) ---------- */
+function mark(t, size){
+  const s = size || 18;
+  // a live state (need, run) is only for the marks of a session (live.js); a thread shows its status
+  const st = t.status==='done' ? 'done' : (t.live!=='idle' ? t.live : t.status);
+  const w = `width="${s}" height="${s}" viewBox="0 0 18 18" aria-hidden="true"`;
+  switch(st){
+    case 'need': return `<svg ${w}><circle cx="9" cy="9" r="7.5" fill="#FFD400"/><rect x="8.1" y="4.6" width="1.8" height="5.4" rx=".9" fill="#5C4800"/><circle cx="9" cy="12.6" r="1.05" fill="#5C4800"/></svg>`;
+    case 'run': return `<svg ${w}><circle cx="9" cy="9" r="7" fill="none" stroke="#CFE1FD" stroke-width="2"/><path class="spin" d="M9 2a7 7 0 0 1 7 7" fill="none" stroke="#1A7CF9" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="9" r="2.6" fill="#1A7CF9"/></svg>`;
+    case 'done': return `<svg ${w}><circle cx="9" cy="9" r="7.5" fill="#1A7CF9"/><path d="M5.6 9.3l2.3 2.3 4.6-4.9" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    case 'parked': return `<svg ${w}><circle cx="9" cy="9" r="7" fill="none" stroke="#B8B8BD" stroke-width="1.5" stroke-dasharray="2.4 2.4"/></svg>`;
+    case 'archived': return `<svg ${w}><rect x="2.5" y="3.5" width="13" height="3.6" rx="1.2" fill="none" stroke="#AEAEB2" stroke-width="1.4"/><path d="M3.7 7.1v6a1.4 1.4 0 0 0 1.4 1.4h7.8a1.4 1.4 0 0 0 1.4-1.4v-6M7.2 10h3.6" fill="none" stroke="#AEAEB2" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+    default: return `<svg ${w}><circle cx="9" cy="9" r="7" fill="none" stroke="#AEAEB2" stroke-width="1.5"/></svg>`;
+  }
+}
+function pie(p, size){ // project progress pie: share of finished threads
+  const s=size||16, n=p.threads.length, f=p.threads.filter(t=>t.status==='done').length;
+  const frac = n ? f/n : 0, r=5.2, c=8;
+  let wedge='';
+  if(frac>=1) wedge=`<circle cx="8" cy="8" r="${r}" fill="#1A7CF9"/>`;
+  else if(frac>0){
+    const a=frac*2*Math.PI, x=c+r*Math.sin(a), y=c-r*Math.cos(a);
+    wedge=`<path d="M8 8 L8 ${c-r} A${r} ${r} 0 ${frac>.5?1:0} 1 ${x.toFixed(2)} ${y.toFixed(2)} Z" fill="#1A7CF9"/>`;
+  }
+  return `<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="#1A7CF9" stroke-width="1.4"/>${wedge}</svg>`;
+}
+const ICON = {
+  back:'<svg width="16" height="16" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  chev:'<svg class="chev" width="14" height="14" viewBox="0 0 14 14"><path d="M5 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  plus:'<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.5" fill="#1A7CF9"/><path d="M9 5.5v7M5.5 9h7" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  plusSm:'<svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 3v8M3 7h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  play:'<svg width="14" height="14" viewBox="0 0 14 14"><path d="M4.5 3v8l6.5-4z" fill="currentColor"/></svg>',
+  doc:'<svg width="18" height="18" viewBox="0 0 18 18"><rect x="3.5" y="2.5" width="11" height="13" rx="2.5" fill="none" stroke="#8E8E93" stroke-width="1.4"/><path d="M6.5 6.5h5M6.5 9h5M6.5 11.5h3" stroke="#8E8E93" stroke-width="1.3" stroke-linecap="round"/></svg>',
+  tray:'<svg width="18" height="18" viewBox="0 0 18 18"><path d="M2.5 10l2-6.5h9l2 6.5v4a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 14z" fill="none" stroke="#8E8E93" stroke-width="1.4" stroke-linejoin="round"/><path d="M2.5 10h4l1 1.8h3l1-1.8h4" fill="none" stroke="#8E8E93" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+  pin:'<svg width="12" height="12" viewBox="0 0 12 12"><path d="M4 1.5h4l-.6 3.2L9.5 7h-7l2.1-2.3zM6 7v3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  sess:'<svg width="16" height="16" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2.5" fill="none" stroke="#AEAEB2" stroke-width="1.3"/><path d="M4.5 6.5l2 1.5-2 1.5M8 10h3" fill="none" stroke="#AEAEB2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+/* ---------- toast ---------- */
+let tt, UNDO=null;
+function notice(msg,undo){
+  const el=document.getElementById('toast'); UNDO=undo||null;
+  el.innerHTML = `<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.5" fill="#1A7CF9"/><path d="M4.2 7.2l1.8 1.8 3.8-4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(msg)}${undo?'<button class="undo" id="undobtn">Undo</button>':''}`;
+  el.classList.add('on'); el.classList.toggle('act',!!undo); clearTimeout(tt); tt=setTimeout(()=>{ el.classList.remove('on','act'); UNDO=null; }, undo?7000:2200);
+}
+
+/* ---------- state ---------- */
+const S = {view:'home', pid:null, sel:null, open:{open:true,parked:true,finished:false,archived:false}, menu:null, move:null, homeEdit:false};
+const proj = id => D.projects.find(p=>p.id===id);
+const finished = t => t.status==='done';
+// The four groups every project shows, always in this order.
+const GROUPS = [['open','Open'],['parked','Parked'],['finished','Finished'],['archived','Archived']];
+const STATUSES = ['open','parked','done','archived'];
+const groupOf = t => finished(t) ? 'finished' : (t.status==='parked'||t.status==='archived') ? t.status : 'open';
+const cap = x => x.charAt(0).toUpperCase()+x.slice(1);
+const X = {
+  grip:'<svg width="14" height="14" viewBox="0 0 14 14"><g fill="currentColor"><circle cx="5" cy="3.5" r="1.1"/><circle cx="9" cy="3.5" r="1.1"/><circle cx="5" cy="7" r="1.1"/><circle cx="9" cy="7" r="1.1"/><circle cx="5" cy="10.5" r="1.1"/><circle cx="9" cy="10.5" r="1.1"/></g></svg>',
+  up:'<svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 9l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  down:'<svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  move:'<svg width="14" height="14" viewBox="0 0 14 14"><path d="M2.5 7h8M7.5 3.8L10.7 7l-3.2 3.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  x:'<svg width="14" height="14" viewBox="0 0 14 14"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
+};
+
+/* ---------- phases: a mark you set by hand, shown when no agent is running or waiting ---------- */
+const PHASES=[
+ {k:'exploring',label:'Exploring',c:'#12A594',bg:'#DDF3EF',g:'<path d="M12.2 5.8l-1.7 4.7-4.7 1.7 1.7-4.7z" fill="@"/>'},
+ {k:'thinking',label:'Thinking',c:'#8E5BD9',bg:'#EDE4FA',g:'<circle cx="5.6" cy="9" r="1.15" fill="@"/><circle cx="9" cy="9" r="1.15" fill="@"/><circle cx="12.4" cy="9" r="1.15" fill="@"/>'},
+ {k:'building',label:'Building',c:'#E8730C',bg:'#FCE9D6',g:'<rect x="5.3" y="9.3" width="7.4" height="3.3" rx=".9" fill="@"/><rect x="7.2" y="5.4" width="3.6" height="3.3" rx=".9" fill="@"/>'},
+ {k:'collecting',label:'Collecting',c:'#2E9E4F',bg:'#DFF3E4',g:'<path d="M9 4.9v5.2M6.7 8l2.3 2.3L11.3 8M5.6 12.7h6.8" fill="none" stroke="@" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'},
+ {k:'writing',label:'Writing',c:'#D6409F',bg:'#FBE3F2',g:'<path d="M5.7 6.4h6.6M5.7 9h6.6M5.7 11.6h3.8" fill="none" stroke="@" stroke-width="1.6" stroke-linecap="round"/>'},
+ {k:'waiting',label:'Waiting',c:'#8A8A90',bg:'#EBEBEE',g:'<rect x="6.2" y="5.7" width="1.9" height="6.6" rx=".95" fill="@"/><rect x="9.9" y="5.7" width="1.9" height="6.6" rx=".95" fill="@"/>'}
+];
+const phaseOf = k => PHASES.find(x=>x.k===k);
+function phaseIcon(k,s){ const f=phaseOf(k); return `<svg width="${s}" height="${s}" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5" fill="${f.bg}"/>${f.g.replace(/@/g,f.c)}</svg>`; }
+// mark0 draws a mark from a status and a live state ('need', 'run', 'idle'). Only the marks of a session use a live state (live.js).
+// A thread's mark is its status. A project's mark is the plain ring. Whose turn it is shows on neither (removed 2026-11-23).
+const mark0=mark;
+mark=function(t,size){ return mark0({status:t.status,live:'idle'},size); };
+function pmark(p,size){ return mark0({live:'idle',status:'open'},size||16); }
+const ageMins = a => { const m=/^(\d+)\s*([mhd])/.exec(a||''); return a==='now'?0:m?m[1]*({m:1,h:60,d:1440})[m[2]]:1e9; };
+
+/* ---------- edits (kept in this browser only; nothing is written to a project) ---------- */
+const EKEY='desk-edits-v4';
+let E={}; try{ E=JSON.parse(localStorage.getItem(EKEY)||'{}')||{}; }catch(e){ E={}; }
+const BLANK={status:'open',age:'now',purpose:'',state:'',stateAge:'now',next:'',outcome:'',notes:'',sessions:[]};
+const NEWP=()=>({name:'',age:'—',status:'',overview:[],threads:[],unfiled:[],added:true});
+function applyEdits(){
+  const L=E.layout;
+  if(L){
+    (L.added||[]).forEach(a=>{ if(!proj(a.id)) D.projects.push(Object.assign(NEWP(),{id:a.id,area:(L.area||{})[a.id]||D.areas[0]})); });
+    const areas=(L.areas||[]).slice(); D.areas.forEach(a=>{ if(!areas.includes(a) && !(L.areas||[]).length) areas.push(a); });
+    D.projects.forEach(p=>{ if(L.area&&L.area[p.id]!==undefined) p.area=L.area[p.id]; if(!areas.includes(p.area)) areas.push(p.area); p.hidden=(L.hidden||[]).includes(p.id); });
+    D.areas=areas;
+    const ix=id=>{ const k=(L.order||[]).indexOf(id); return k<0?1e9:k; };
+    D.projects=D.projects.map((p,k)=>[p,k]).sort((a,b)=>ix(a[0].id)-ix(b[0].id)||a[1]-b[1]).map(x=>x[0]);
+  }
+  D.projects.forEach(p=>{
+    const e=(E.p||{})[p.id]; if(!e) return;
+    ['name','status','overview','unfiled','phase','sort'].forEach(f=>{ if(e[f]!==undefined) p[f]=JSON.parse(JSON.stringify(e[f])); });
+    (e.added||[]).forEach(a=>{ if(!p.threads.find(x=>x.id===a.id)) p.threads.push(Object.assign({},BLANK,{sessions:[]},{id:a.id,name:''})); });
+    Object.entries(e.threads||{}).forEach(([tid,f])=>{ const t=p.threads.find(x=>x.id===tid); if(t) Object.assign(t,JSON.parse(JSON.stringify(f))); });
+    p.threads.forEach(t=>{ if(t.status==='dropped') t.status='archived'; });          // a stored 'dropped' is read as 'archived' (2026-11-23); the stored value is not rewritten
+    if(e.deleted) p.threads=p.threads.filter(t=>!e.deleted.includes(t.id));
+    if(e.order){ const ix=id=>{ const k=e.order.indexOf(id); return k<0?1e9:k; }; p.threads=p.threads.map((t,k)=>[t,k]).sort((x,y)=>ix(x[0].id)-ix(y[0].id)||x[1]-y[1]).map(x=>x[0]); }
+  });
+  document.getElementById('resetedits').hidden=!Object.keys(E).length;
+}
+let saveT, savedT;
+function persist(){
+  clearTimeout(saveT);
+  saveT=setTimeout(()=>{
+    try{ localStorage.setItem(EKEY,JSON.stringify(E)); }catch(e){}
+    const el=document.getElementById('saved'); el.classList.add('on'); clearTimeout(savedT); savedT=setTimeout(()=>el.classList.remove('on'),1200);
+    document.getElementById('resetedits').hidden=false;
+  },400);
+}
+const pe = p => { E.p=E.p||{}; return E.p[p.id]=E.p[p.id]||{}; };
+function setThread(p,t,field,val){ t[field]=val; const e=pe(p); e.threads=e.threads||{}; (e.threads[t.id]=e.threads[t.id]||{})[field]=val; persist(); }
+function setProject(p,field,val){ p[field]=val; pe(p)[field]=val; persist(); }
+function addThread(p,init){
+  const t=Object.assign({},BLANK,{sessions:[]},{id:'t-'+Date.now().toString(36),name:''},init||{});
+  p.threads.push(t); const e=pe(p); (e.added=e.added||[]).push({id:t.id}); e.threads=e.threads||{}; e.threads[t.id]=Object.assign({name:t.name},init||{}); persist(); return t;
+}
+function saveLayout(){
+  E.layout={areas:D.areas.slice(), order:D.projects.map(p=>p.id), area:Object.fromEntries(D.projects.map(p=>[p.id,p.area])),
+            hidden:D.projects.filter(p=>p.hidden).map(p=>p.id), added:D.projects.filter(p=>p.added).map(p=>({id:p.id}))};
+  persist();
+}
+function edf(field,val,ph,extra){ return `<div class="ed" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="${ph}" data-field="${field}" data-ph="${ph}" ${extra||''}>${esc(val||'')}</div>`; }
+function edAttr(cls,attrs,val,ph){ return `<div class="ed ${cls}" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="${ph}" data-ph="${ph}" ${attrs}>${esc(val||'')}</div>`; }
+
+/* ---------- rich text: what you see is what is saved ----------
+   A document is a flat list of blocks: paragraph, heading, list item. A thread link is a chip.
+   It is stored as the same lines as before ("## ", "- ", "[[thread-id]]"), so the file stays markdown. */
+function chip(t){ return `<span class="tlink ${t.status}" contenteditable="false" data-sel="${t.id}" data-id="${t.id}">${mark(t,13)}<span class="t">${esc(t.name||'Untitled thread')}</span></span>`; }
+function inlineHTML(p,s){ return esc(s).replace(/\[\[([\w-]+)\]\]/g,(m,id)=>{ const t=p.threads.find(x=>x.id===id); return t?chip(t):''; }); }
+function editorHTML(p,lines,kind,ph){
+  const bl=(lines&&lines.length?lines:['']).map(l=>{
+    let c='p', x=l;
+    if(l.startsWith('## ')){ c='h'; x=l.slice(3); } else if(l.startsWith('- ')){ c='li'; x=l.slice(2); }
+    return `<div class="b ${c}">${inlineHTML(p,x)||'<br>'}</div>`;
+  }).join('');
+  return `<div class="rt ${kind==='notes'?'notes-rt':''}" id="rt-${kind}" data-rt="${kind}" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="${kind==='overview'?'Overview':'Notes'}" data-ph="${ph}">${bl}</div>`;
+}
+function rtbar(kind){ return `<div class="rtbar" data-for="${kind}"><button data-rtcmd="h">Heading</button><button data-rtcmd="li">List</button><button data-rtcmd="link">Link thread</button></div>`; }
+function serialize(root){
+  const out=[];
+  root.querySelectorAll(':scope > .b').forEach(b=>{
+    let x='';
+    (function walk(n){ n.childNodes.forEach(c=>{ if(c.nodeType===3) x+=c.nodeValue; else if(c.dataset&&c.dataset.id) x+='[['+c.dataset.id+']]'; else if(c.nodeName==='BR') x+=' '; else walk(c); }); })(b);
+    x=x.replace(/ /g,' ').replace(/\s+/g,' ').trim(); if(!x) return;
+    out.push((b.classList.contains('h')?'## ':b.classList.contains('li')?'- ':'')+x);
+  });
+  return out;
+}
+const blockEmpty = b => !b.textContent.replace(/ /g,' ').trim() && !b.querySelector('[data-id]');
+function setType(b,c){ b.classList.remove('h','li','p'); b.classList.add(c); }
+function caretTo(node,off){ const r=document.createRange(); r.setStart(node,off); r.collapse(true); const s=getSelection(); s.removeAllRanges(); s.addRange(r); }
+function normalize(root){
+  [...root.childNodes].forEach(n=>{
+    if(n.nodeType===1 && n.classList.contains('b')) return;
+    if(n.nodeType===3 && !n.nodeValue.trim()){ n.remove(); return; }
+    const d=document.createElement('div'); d.className='b p'; root.insertBefore(d,n);
+    if(n.nodeType===1 && n.tagName==='DIV'){ while(n.firstChild) d.appendChild(n.firstChild); n.remove(); } else d.appendChild(n);
+  });
+  if(!root.querySelector(':scope > .b')){ root.innerHTML='<div class="b p"><br></div>'; if(document.activeElement===root) caretTo(root.firstChild,0); }
+  root.querySelectorAll(':scope > .b').forEach(b=>{ if(!b.firstChild) b.appendChild(document.createElement('br')); if(!b.classList.contains('h')&&!b.classList.contains('li')) b.classList.add('p'); });
+  root.classList.toggle('empty', root.children.length===1 && root.firstElementChild.classList.contains('p') && blockEmpty(root.firstElementChild));
+}
+function curBlock(root){ const s=getSelection(); if(!s.rangeCount) return null; let n=s.anchorNode; while(n&&n!==root){ if(n.nodeType===1&&n.parentNode===root) return n.classList.contains('b')?n:null; n=n.parentNode; } return null; }
+function atStart(b){ const s=getSelection(); if(!s.isCollapsed) return false; const r=document.createRange(); r.selectNodeContents(b); r.setEnd(s.anchorNode,s.anchorOffset); return r.toString()==='' && !r.cloneContents().querySelector('[data-id]'); }
+function mdBlock(b){ // "## " or "- " at the start of a paragraph turns it into a heading or a list item
+  if(b.classList.contains('h')) return false; const tn=b.firstChild; if(!tn||tn.nodeType!==3) return false;
+  const m=/^(#{1,3}|[-*])[  ]/.exec(tn.nodeValue); if(!m) return false;
+  if(b.classList.contains('li') && m[1][0]!=='#') return false;   // inside a list, only a heading mark converts
+  tn.nodeValue=tn.nodeValue.slice(m[0].length); setType(b, m[1][0]==='#'?'h':'li'); if(blockEmpty(b)&&b.childNodes.length<2) b.innerHTML='<br>'; return true;
+}
+function shortcuts(root){
+  const b=curBlock(root); if(!b) return; const s=getSelection(), tn=b.firstChild;
+  if(!tn||tn.nodeType!==3||s.anchorNode!==tn) return; const m=/^(#{1,3}|[-*])[  ]/.exec(tn.nodeValue); if(!m||s.anchorOffset!==m[0].length) return;
+  if(mdBlock(b)) caretTo(b.firstChild.nodeType===3?b.firstChild:b,0);
+}
+function afterEnter(root){ const b=curBlock(root); if(!b||!b.classList.contains('h')) return; const prev=b.previousElementSibling; if(prev&&blockEmpty(prev)) setType(prev,'p'); else setType(b,'p'); }
+function saveRT(root){
+  normalize(root); const lines=serialize(root), p=proj(S.pid); if(!p) return;
+  if(root.dataset.rt==='overview') setProject(p,'overview',lines);
+  else { const t=p.threads.find(x=>x.id===S.sel); if(t) setThread(p,t,'notes',lines.join('\n')); }
+}
+/* the [[ picker */
+let PK=null;
+function closePicker(){ PK=null; document.getElementById('picker').hidden=true; }
+function pickerUpdate(root){
+  const s=getSelection(), pop=document.getElementById('picker'); PK=null; pop.hidden=true;
+  if(!s.rangeCount||!s.isCollapsed) return; const n=s.anchorNode; if(!n||n.nodeType!==3||!root.contains(n)) return;
+  const m=/\[\[([^\]\n]*)$/.exec(n.nodeValue.slice(0,s.anchorOffset)); if(!m) return;
+  const q=m[1].toLowerCase().trim(), p=proj(S.pid);
+  const hits=p.threads.filter(t=>t.id!==S.sel && ((t.name||'').toLowerCase().includes(q)||t.id.toLowerCase().includes(q))).slice(0,7);
+  PK={root,node:n,start:s.anchorOffset-m[0].length,end:s.anchorOffset,hits};
+  pop.innerHTML=hits.length?hits.map((t,k)=>`<button class="pk ${k?'':'first'}" data-pick="${t.id}">${mark(t,14)}<span>${esc(t.name||'Untitled thread')}</span></button>`).join(''):'<div class="pk none">No thread matches</div>';
+  const r=s.getRangeAt(0).getBoundingClientRect(); pop.hidden=false;
+  pop.style.left=Math.max(8,Math.min(r.left,innerWidth-296))+'px'; pop.style.top=(r.bottom+6)+'px';
+}
+function pick(id){
+  if(!PK) return; const {root,node,start,end}=PK, t=proj(S.pid).threads.find(x=>x.id===id); if(!t) return closePicker();
+  const after=node.splitText(end); node.nodeValue=node.nodeValue.slice(0,start);
+  const tmp=document.createElement('span'); tmp.innerHTML=chip(t); const c=tmp.firstChild; node.parentNode.insertBefore(c,after);
+  if(!/^[  ]/.test(after.nodeValue)) after.nodeValue=' '+after.nodeValue;
+  root.focus(); caretTo(after,1); closePicker(); saveRT(root);
+}
+
+/* ---------- undo: every removal, merge and move can be taken back from the notice ---------- */
+function undoable(msg,fn){
+  const snap=JSON.stringify(E); fn(); render();
+  notice(msg,()=>{
+    E=JSON.parse(snap); Object.assign(D,JSON.parse(BASE)); applyEdits();
+    try{ localStorage.setItem(EKEY,JSON.stringify(E)); }catch(e){}
+    const p=proj(S.pid);
+    if(S.view==='project'){ if(!p) S.view='home'; else if(S.sel!=='overview'&&!p.threads.find(t=>t.id===S.sel)) S.sel='overview'; }
+    S.menu=null; S.move=null; render(); notice('Undone');
+  });
+}
+
+/* ---------- sessions and threads: move, remove, merge, order ---------- */
+const sessList = (p,where) => where==='loose' ? p.unfiled : p.threads.find(t=>t.id===where).sessions;
+function saveSess(p,where){ if(where==='loose') setProject(p,'unfiled',p.unfiled); else { const t=p.threads.find(x=>x.id===where); setThread(p,t,'sessions',t.sessions); } }
+function moveSession(p,from,idx,to){ const s=sessList(p,from).splice(idx,1)[0]; sessList(p,to).unshift(s); saveSess(p,from); saveSess(p,to); return s; }
+function removeSession(p,from,idx){ const s=sessList(p,from).splice(idx,1)[0]; saveSess(p,from); return s; }
+function dropThreadRecord(p,t){ p.threads.splice(p.threads.indexOf(t),1); const e=pe(p); (e.deleted=e.deleted||[]).push(t.id); persist(); }
+function deleteThread(p,t){ t.sessions.slice().reverse().forEach(s=>p.unfiled.unshift(s)); setProject(p,'unfiled',p.unfiled); dropThreadRecord(p,t); }
+function mergeThreads(p,a,b){ // a goes into b
+  setThread(p,b,'sessions',a.sessions.concat(b.sessions).sort((x,y)=>ageMins(x[1])-ageMins(y[1])));
+  const add=['## From '+(a.name||'Untitled thread')].concat([a.purpose,a.state,a.outcome].filter(Boolean),(a.notes||'').split('\n').filter(x=>x.trim()));
+  setThread(p,b,'notes',(b.notes?b.notes+'\n':'')+add.join('\n'));
+  setProject(p,'overview',p.overview.map(l=>l.split('[['+a.id+']]').join('[['+b.id+']]')));
+  dropThreadRecord(p,a);
+}
+function groups(p){
+  const g={open:[],parked:[],finished:[],archived:[]}; p.threads.forEach(t=>g[groupOf(t)].push(t));
+  if(p.sort!=='manual') Object.values(g).forEach(a=>a.sort((x,y)=>ageMins(x.age)-ageMins(y.age)));
+  return g;
+}
+const displayOrder = p => { const g=groups(p); return [...g.open,...g.parked,...g.finished,...g.archived]; };
+const GSTATUS={open:'open',parked:'parked',finished:'done',archived:'archived'};
+function placeThread(p,tid,targetId,after,grp){
+  const order=displayOrder(p), t=order.splice(order.findIndex(x=>x.id===tid),1)[0]; let g=grp;
+  if(targetId){ const tt=p.threads.find(x=>x.id===targetId); g=groupOf(tt); order.splice(order.indexOf(tt)+(after?1:0),0,t); } else order.push(t);
+  if(groupOf(t)!==g){ setThread(p,t,'status',GSTATUS[g]); S.open[g]=true; }
+  p.threads=order; setProject(p,'order',order.map(x=>x.id)); if(targetId) setProject(p,'sort','manual');
+}
+
+/* ---------- home ---------- */
+function renderHome(){
+  $back.innerHTML='';
+  const ed=S.homeEdit;
+  document.body.classList.toggle('homeedit',ed);
+  document.getElementById('homeslot').innerHTML=`<button class="tag" id="tourbtn" aria-label="Show the tour again">?</button><button class="tag" id="homeedit">${ed?'Done':'Add project'}</button>${ed?'':'<button class="tag" id="homearea">Add area</button>'}`;
+  let h='<main class="home">';
+  D.areas.forEach((a,ai)=>{
+    const all=D.projects.filter(p=>p.area===a), ps=ed?all:all.filter(p=>!p.hidden);
+    if(!ed && !ps.length && all.length) return;          // an area whose projects are all hidden stays out of the page; an empty area shows "No projects" 
+    h+=`<section class="area" data-ai="${ai}"><h2>`;
+    if(ed) h+=`${edAttr('',`data-ai="${ai}"`,a,'Area name')}<span class="n">${all.length}</span><span class="tools">
+        <button class="textbtn apadd" data-apadd="${ai}">+ Project</button>
+        <button class="iconbtn" data-areamove="-1" data-ai="${ai}" aria-label="Move area up" ${ai?'':'disabled'}>${X.up}</button>
+        <button class="iconbtn" data-areamove="1" data-ai="${ai}" aria-label="Move area down" ${ai<D.areas.length-1?'':'disabled'}>${X.down}</button>
+        <button class="iconbtn" data-areadel="${ai}" aria-label="Delete empty area" ${all.length?'disabled':''}>${X.x}</button></span>`;
+    else h+=`${esc(a)} <span class="n">${ps.length}</span>`;
+    h+='</h2><div class="grid">';
+    ps.forEach(p=>{
+      const cls = ageMins(p.age) < 3*1440 ? 'warm' : '';
+      const nOpen=p.threads.filter(t=>groupOf(t)==='open').length;
+      const foot=`<span class="pill quiet">${nOpen?nOpen+' open':p.threads.length?'None open':'No threads'}</span>`;
+      if(ed) h+=`<div class="card editing ${cls} ${p.hidden?'hiddenp':''}" data-pid="${p.id}">
+          <div class="ch"><span class="grip" aria-label="Drag to move">${X.grip}</span>${edAttr('nm',`data-pfield="name" data-pid="${p.id}"`,p.name,'Project name')}<span class="age">${esc(p.age)}</span></div>
+          ${edAttr('stl',`data-pfield="status" data-pid="${p.id}"`,p.status,'Status line')}
+          <div class="cf"><button class="btn sm ghost" data-hide="${p.id}">${p.hidden?'Show':'Hide'}</button></div></div>`;
+      else h+=`<button class="card ${cls}" data-open="${p.id}">
+        <div class="ch">${pmark(p)}<span class="nm">${esc(p.name||'Untitled project')}</span><span class="age">${esc(p.age)}</span></div>
+        <div class="stl ${p.status?'':'empty'}">${p.status?esc(p.status):'No status'}</div>
+        <div class="cf">${foot}</div></button>`;
+    });
+    if(!ps.length) h+='<p class="noproj">No projects</p>';
+    h+='</div></section>';
+  });
+  if(ed) h+=`<div class="homefoot"><button class="btn" id="addarea">+ Area</button></div>`;
+  h+='</main>';
+  $app.innerHTML=h;
+}
+
+/* ---------- project ---------- */
+function openProject(pid, tid){
+  const p=proj(pid); S.view='project'; S.pid=pid; S.menu=null; S.move=null;
+  S.open={open:true,parked:true,finished:false,archived:false};
+  S.sel=tid||'overview'; const t=tid&&p.threads.find(x=>x.id===tid); if(t) S.open[groupOf(t)]=true;
+  render(); scrollTo(0,0);
+}
+function srow(t){
+  return `<button class="srow ${t.status} ${S.sel===t.id?'sel':''}" data-sel="${t.id}" draggable="true">${mark(t)}<span class="nm">${esc(t.name||'Untitled thread')}</span><span class="age">${esc(t.age)}</span></button>`;
+}
+function phaseChips(cur){ return PHASES.map(f=>`<button class="st-chip ${f.k===cur?'on':''}" data-phase="${f.k}"><span class="pdot" style="background:${f.c}"></span>${f.label}</button>`).join('')+`<button class="st-chip" data-phase="">None</button>`; }
+function phaseBtn(cur,menu){ const f=phaseOf(cur); return `<button class="st-chip" data-menu="${menu}" aria-label="Set phase">${f?`<span class="pdot" style="background:${f.c}"></span>${f.label}`:'Phase'}</button>`; }
+function renderProject(){
+  const p=proj(S.pid);
+  document.getElementById('homeslot').innerHTML='';
+  $back.innerHTML=`<button class="back" id="backbtn">${ICON.back}Home</button>`;
+  const g=groups(p);
+  let side=`<div class="sgroup"><button class="srow ${S.sel==='overview'?'sel':''}" data-sel="overview">${ICON.doc}<span class="nm">Overview</span></button></div>`;
+  side+=`<div class="sortrow"><span>Threads</span><button class="sortbtn" id="sortbtn" aria-label="Change thread order">${p.sort==='manual'?'By hand':'Recent first'}</button></div>`;
+  GROUPS.forEach(([k,label])=>{
+    const rows=g[k], op=S.open[k];
+    side+=`<div class="sgroup"><button class="srow toggle ${op?'open':''} ${rows.length?'':'none'}" data-grp="${k}" aria-expanded="${op}">${ICON.chev}<span class="nm glabel">${label}</span><span class="cnt">${rows.length}</span></button>${op?rows.map(srow).join(''):''}</div>`;
+  });
+  side+=`<button class="srow newt" id="newthread">${ICON.plus}<span class="nm">New thread</span></button>`;
+  const shead=`<div class="shead"><div class="crumb"><span>${esc(p.area)}</span>${S.menu==='pphase'?'':phaseBtn(p.phase,'pphase')}</div>
+    ${S.menu==='pphase'?`<div class="menurow">${phaseChips(p.phase)}</div>`:''}
+    <div class="sname">${pmark(p,18)}<span class="nm">${esc(p.name||'Untitled project')}</span><span class="age">${esc(p.age)}</span></div>
+    ${edAttr('sstatus',`data-pfield="status" data-pid="${p.id}"`,p.status,'Status line')}</div>`;
+  $app.innerHTML=`<div class="proj-view"><nav class="side" aria-label="Threads">${shead}${side}</nav><div class="main"><div class="pane">${renderPane(p)}</div></div></div>`;
+}
+function sessRow(p,s,from,k){
+  const mv=S.move&&S.move.from===from&&S.move.idx===k;
+  const targets=p.threads.filter(t=>t.id!==from&&(groupOf(t)==='open'||groupOf(t)==='parked'));
+  return `<li data-sfrom="${from}" data-sidx="${k}">${ICON.sess}<span class="nm">${esc(s[0])}</span><span class="age">${esc(s[1])}</span>
+    ${from==='loose'?`<button class="btn sm" data-mk="${k}">Make thread</button>`:''}
+    <span class="rowtools"><button class="iconbtn" data-move="${from}|${k}" aria-label="Move to another thread">${X.move}</button><button class="iconbtn" data-rm="${from}|${k}" aria-label="Remove from the desk">${X.x}</button></span>
+    ${mv?`<div class="attach"><span>Move to</span>${targets.map(t=>`<button class="tlink ${t.status}" data-moveto="${t.id}">${mark(t,13)}<span class="t">${esc(t.name||'Untitled thread')}</span></button>`).join('')}${from!=='loose'?`<button class="tlink parked" data-moveto="loose"><span class="t">No thread</span></button>`:''}${!targets.length&&from==='loose'?'No open threads':''}</div>`:''}</li>`;
+}
+function renderPane(p){
+  if(S.sel==='overview'){
+    let h=`<div class="ov-head"><h2 class="th-title">${ICON.doc}<span>Overview</span></h2>${rtbar('overview')}<button class="btn pri" data-act="startp">${ICON.play}Start session</button></div>`;
+    h+=editorHTML(p,p.overview,'overview','Write what you know about this project. Type [[ to link a thread.');
+    h+=`<div class="loose"><div class="blk"><div class="lab">Sessions without a thread <span>${p.unfiled.length}</span></div>${p.unfiled.length?`<ul class="sess">${p.unfiled.map((u,k)=>sessRow(p,u,'loose',k)).join('')}</ul>`:'<p class="empty">None</p>'}</div></div>`;
+    return h;
+  }
+  const t=p.threads.find(x=>x.id===S.sel);
+  if(!t) return '<p class="empty-s" style="padding:0">Nothing selected</p>';
+  const fin=finished(t), closed=fin||t.status==='archived';
+  const acts=`<div class="acts">${t.sessions.length?`<button class="btn pri" data-act="resume">${ICON.play}Resume newest</button>`:''}<button class="btn ${t.sessions.length?'':'pri'}" data-act="new">${ICON.plusSm}New session</button></div>`;
+  let meta;
+  if(S.menu==='status') meta=STATUSES.map(x=>`<button class="st-chip ${x===t.status?'on':''}" data-status="${x}">${cap(x)}</button>`).join('');
+  else if(S.menu==='phase') meta=phaseChips(t.phase);
+  else meta=`<button class="st-chip" data-menu="status" aria-label="Change status">${cap(t.status)}</button>${closed?'':phaseBtn(t.phase,'phase')}${t.pinned?'<span>· Pinned</span>':''}<span>· ${esc(t.age)}</span>
+      <span class="tools"><button class="textbtn" data-act="${closed?'reopen':'done'}">${closed?'Reopen':'Mark done'}</button><button class="textbtn" data-menu="merge">Merge into</button><button class="textbtn danger" data-act="delthread">Delete</button></span>`;
+  let h=`<div class="th-head"><h2 class="th-title">${mark(t,22)}${edf('name',t.name,'Thread name')}</h2>${acts}</div>
+    <div class="th-meta">${meta}</div>`;
+  if(S.menu==='merge'){ const others=p.threads.filter(x=>x.id!==t.id); h+=`<div class="attach mergerow"><span>Merge into</span>${others.length?others.map(x=>`<button class="tlink ${x.status}" data-mergeinto="${x.id}">${mark(x,13)}<span class="t">${esc(x.name||'Untitled thread')}</span></button>`).join(''):'No other thread'}</div>`; }
+  h+=`<div class="th-purpose">${edf('purpose',t.purpose,'What is this thread for?')}</div>`;
+  if(fin || (t.status==='archived' && t.outcome)) h+=`<div class="outcome ${t.status}"><div class="lab">Outcome</div><div class="txt">${edf('outcome',t.outcome,'What came of it?')}</div></div>`;
+  const left=`<div class="blk"><div class="lab">State <span>updated ${esc(t.stateAge)}</span></div>${edf('state',t.state,'No state yet')}</div>
+    <div class="blk"><div class="lab">Next</div>${edf('next',t.next,'Next step')}</div>`;
+  const right=`<div class="blk"><div class="lab">Sessions <span>${t.sessions.length}</span></div>${t.sessions.length?`<ul class="sess">${t.sessions.map((s,k)=>sessRow(p,s,t.id,k)).join('')}</ul>`:'<p class="empty">No sessions</p>'}</div>`;
+  h+=`<div class="cols"><div>${left}</div><div>${right}</div></div>`;
+  h+=`<div class="notes-wrap"><div class="notes-head"><span class="lab">Notes</span>${rtbar('notes')}</div>${editorHTML(p,(t.notes||'').split('\n').filter(x=>x.trim()),'notes','Notes')}</div>`;
+  return h;
+}
+
+function render(){
+  closePicker(); S.view==='home' ? renderHome() : renderProject(); document.querySelectorAll('.rt').forEach(normalize);
+  try{ sessionStorage.setItem('desk-view',JSON.stringify({view:S.view,pid:S.pid,sel:S.sel})); }catch(e){}
+}
+function goHome(){ S.view='home'; S.menu=null; S.move=null; render(); }
+function focusEd(sel,all){ const n=document.querySelector(sel); if(!n) return; n.focus(); if(all){ const r=document.createRange(); r.selectNodeContents(n); const s=getSelection(); s.removeAllRanges(); s.addRange(r); } }
+
+/* ---------- events ---------- */
+document.addEventListener('mousedown', e=>{
+  if(e.target.closest('.rtbar,#picker')) e.preventDefault();          // keep the caret where it is
+  const g=e.target.closest('.grip'); if(g) g.closest('.card').draggable=true;
+});
+document.addEventListener('click', e=>{
+  const pk=e.target.closest('[data-pick]'); if(pk) return pick(pk.dataset.pick);
+  const b=e.target.closest('button,[data-sel]'); if(!b) return;
+  if(b.id==='undobtn'){ const u=UNDO; UNDO=null; if(u) u(); return; }
+  if(b.id==='backbtn') return goHome();
+  if(b.id==='resetedits'){ try{ localStorage.removeItem(EKEY); }catch(e){} location.reload(); return; }
+  if(b.id==='homeedit'){ S.homeEdit=!S.homeEdit; render(); return; }
+  /* home */
+  if(b.dataset.open) return openProject(b.dataset.open, b.dataset.thread);
+  if(b.dataset.addproject!==undefined){ const p=Object.assign(NEWP(),{id:'p-'+Date.now().toString(36),area:D.areas[+b.dataset.addproject]}); D.projects.push(p); saveLayout(); render(); focusEd(`.ed[data-pfield="name"][data-pid="${p.id}"]`); return; }
+  if(b.dataset.hide){ const p=proj(b.dataset.hide); p.hidden=!p.hidden; saveLayout(); render(); return; }
+  if(b.dataset.areamove){ const k=+b.dataset.ai, j=k+(+b.dataset.areamove); if(j<0||j>=D.areas.length) return; [D.areas[k],D.areas[j]]=[D.areas[j],D.areas[k]]; saveLayout(); render(); return; }
+  if(b.dataset.areadel!==undefined){ const a=D.areas[+b.dataset.areadel]; if(D.projects.some(p=>p.area===a)) return; D.areas.splice(+b.dataset.areadel,1); saveLayout(); render(); return; }
+  if(b.id==='addarea'){ let n='New area', k=2; while(D.areas.includes(n)) n='New area '+k++; D.areas.push(n); saveLayout(); render(); focusEd(`.ed[data-ai="${D.areas.length-1}"]`,true); return; }
+  /* project */
+  const p=proj(S.pid); if(!p||S.view!=='project') return;
+  const t=p.threads.find(x=>x.id===S.sel);
+  if(b.dataset.grp){ S.open[b.dataset.grp]=!S.open[b.dataset.grp]; render(); const n=document.querySelector(`[data-grp="${b.dataset.grp}"]`); n&&n.focus(); return; }
+  if(b.id==='sortbtn'){ if(p.sort==='manual') setProject(p,'sort','recent'); else { const o=displayOrder(p); p.threads=o; setProject(p,'order',o.map(x=>x.id)); setProject(p,'sort','manual'); } render(); notice(p.sort==='manual'?'Drag a thread to reorder':'Newest first'); return; }
+  if(b.id==='newthread'){ const n=addThread(p); S.sel=n.id; S.open.open=true; S.menu=null; render(); focusEd('.ed[data-field="name"]'); return; }
+  if(b.dataset.menu){ S.menu = S.menu===b.dataset.menu ? null : b.dataset.menu; S.move=null; render(); return; }
+  if(b.dataset.status){ setThread(p,t,'status',b.dataset.status); S.open[groupOf(t)]=true; S.menu=null; render(); if(finished(t)&&!t.outcome) focusEd('.ed[data-field="outcome"]'); return; }
+  if(b.dataset.phase!==undefined){ if(S.menu==='pphase') setProject(p,'phase',b.dataset.phase); else if(t) setThread(p,t,'phase',b.dataset.phase); S.menu=null; render(); return; }
+  if(b.dataset.mergeinto){ const into=p.threads.find(x=>x.id===b.dataset.mergeinto), nm=t.name||'Untitled thread'; S.menu=null; S.sel=into.id; S.open[groupOf(into)]=true; undoable(`Merged '${nm}' into '${into.name||'Untitled thread'}'`,()=>mergeThreads(p,t,into)); return; }
+  if(b.dataset.rtcmd){
+    const root=document.getElementById('rt-'+b.parentNode.dataset.for); if(!root) return;
+    if(!root.contains(getSelection().anchorNode)){ root.focus(); const r=document.createRange(); r.selectNodeContents(root.lastElementChild); r.collapse(false); const s=getSelection(); s.removeAllRanges(); s.addRange(r); }
+    if(b.dataset.rtcmd==='link'){ document.execCommand('insertText',false,'[['); return; }
+    const blk=curBlock(root); if(blk){ setType(blk, blk.classList.contains(b.dataset.rtcmd)?'p':b.dataset.rtcmd); saveRT(root); } return;
+  }
+  if(b.dataset.mk!==undefined){ const u=p.unfiled[+b.dataset.mk]; const n=addThread(p,{name:u[0],sessions:[u],age:u[1],stateAge:u[1]}); p.unfiled.splice(+b.dataset.mk,1); setProject(p,'unfiled',p.unfiled); S.sel=n.id; S.move=null; S.open.open=true; render(); focusEd('.ed[data-field="name"]',true); return; }
+  if(b.dataset.move){ const [from,k]=b.dataset.move.split('|'); S.move = S.move&&S.move.from===from&&S.move.idx===+k ? null : {from,idx:+k}; S.menu=null; render(); return; }
+  if(b.dataset.moveto){ const {from,idx}=S.move, to=b.dataset.moveto, tn=to==='loose'?'no thread':`'${p.threads.find(x=>x.id===to).name||'Untitled thread'}'`; S.move=null; undoable(`Moved to ${tn}`,()=>moveSession(p,from,idx,to)); return; }
+  if(b.dataset.rm){ const [from,k]=b.dataset.rm.split('|'); S.move=null; undoable('Session removed from the desk',()=>removeSession(p,from,+k)); return; }
+  if(b.dataset.sel){
+    const n=p.threads.find(x=>x.id===b.dataset.sel); if(n) S.open[groupOf(n)]=true;
+    S.sel=b.dataset.sel; S.menu=null; S.move=null; render();
+    const r=document.querySelector(`.srow[data-sel="${S.sel}"]`); r&&r.focus();
+    return;
+  }
+  if(b.dataset.act){
+    const a=b.dataset.act, mock=()=>['New session','now','mock-'+Date.now().toString(36)];
+    if(a==='startp'){ p.unfiled.unshift(mock()); setProject(p,'unfiled',p.unfiled); render(); notice(`Would start a session in ${p.name}`); }
+    if(a==='resume') notice(`Would resume '${t.sessions[0][0]}' in Terminal`);
+    if(a==='new'){ t.sessions.unshift(mock()); setThread(p,t,'sessions',t.sessions); render(); notice(`Would start a new session in '${t.name||'Untitled thread'}'`); }
+    if(a==='done'){ setThread(p,t,'status','done'); S.open.finished=true; S.menu=null; render(); if(!t.outcome) focusEd('.ed[data-field="outcome"]'); }
+    if(a==='reopen'){ setThread(p,t,'status','open'); S.open.open=true; S.menu=null; render(); }
+    if(a==='delthread'){ const nm=t.name||'Untitled thread', n=t.sessions.length; S.sel='overview'; S.menu=null; undoable(`Deleted '${nm}'`+(n?`; ${n} session${n>1?'s':''} kept without a thread`:''),()=>deleteThread(p,t)); }
+  }
+});
+document.addEventListener('keydown', e=>{
+  const el=e.target, rt=el.closest&&el.closest('.rt');
+  if(rt){
+    if(PK && (e.key==='Enter'||e.key==='Tab')){ e.preventDefault(); PK.hits.length ? pick(PK.hits[0].id) : closePicker(); return; }
+    if(e.key==='Escape'){ PK ? closePicker() : rt.blur(); return; }
+    const b=curBlock(rt);
+    if(b && e.key==='Enter' && !e.shiftKey && !b.classList.contains('p') && blockEmpty(b)){ e.preventDefault(); setType(b,'p'); saveRT(rt); return; }
+    if(b && e.key==='Backspace' && !b.classList.contains('p') && atStart(b)){ e.preventDefault(); setType(b,'p'); saveRT(rt); return; }
+    return;
+  }
+  if(el.classList&&el.classList.contains('ed')){ if(e.key==='Enter'){ e.preventDefault(); el.blur(); } if(e.key==='Escape') el.blur(); return; }
+  if(e.key!=='Escape') return;
+  if(S.menu||S.move){ S.menu=null; S.move=null; render(); return; }
+  if(S.view==='home'){ if(S.homeEdit){ S.homeEdit=false; render(); } return; }
+  goHome();
+});
+document.addEventListener('input', e=>{
+  const el=e.target; if(!el.classList) return;
+  if(el.classList.contains('rt')){ if(e.inputType==='insertParagraph') afterEnter(el); shortcuts(el); saveRT(el); pickerUpdate(el); return; }
+  if(!el.classList.contains('ed')) return;
+  const v=el.innerText.replace(/ /g,' ').replace(/\s*\n+\s*/g,' ').trim(); if(!v) el.innerHTML='';
+  if(el.dataset.ai!==undefined){ const k=+el.dataset.ai, old=D.areas[k]; if(!v||D.areas.some((a,j)=>j!==k&&a===v)) return; D.projects.forEach(p=>{ if(p.area===old) p.area=v; }); D.areas[k]=v; saveLayout(); return; }
+  if(el.dataset.pfield){ const p=proj(el.dataset.pid); if(p) setProject(p,el.dataset.pfield,v); return; }
+  const p=proj(S.pid), t=p&&p.threads.find(x=>x.id===S.sel); if(!t||!el.dataset.field) return;
+  setThread(p,t,el.dataset.field,v);
+  if(el.dataset.field==='name'){ const r=document.querySelector('.srow.sel .nm'); if(r) r.textContent=v||'Untitled thread'; }
+});
+document.addEventListener('selectionchange', ()=>{ const a=document.activeElement; if(a&&a.classList&&a.classList.contains('rt')) pickerUpdate(a); else if(PK) closePicker(); });
+document.addEventListener('paste', e=>{
+  const rt=e.target.closest&&e.target.closest('.rt'); if(!rt) return; e.preventDefault();
+  (e.clipboardData.getData('text/plain')||'').replace(/\r/g,'').split('\n').forEach((l,k)=>{ if(k) document.execCommand('insertParagraph'); if(l) document.execCommand('insertText',false,l); });
+  rt.querySelectorAll(':scope > .b').forEach(mdBlock); saveRT(rt);
+});
+
+/* ---------- drag: project cards (home edit), threads to reorder. (A session onto a thread is in menus.js, for the sessions column.) ---------- */
+let dragPid=null, dragTid=null;
+const clearDrop=()=>document.querySelectorAll('.drop-before,.drop-after,.drop-area,.drop-into,.drop-above,.drop-below').forEach(n=>n.classList.remove('drop-before','drop-after','drop-area','drop-into','drop-above','drop-below'));
+document.addEventListener('dragstart', e=>{
+  if(!e.target.closest) return;
+  const c=e.target.closest('.card.editing'), r=e.target.closest('.srow[data-sel]');
+  if(c){ dragPid=c.dataset.pid; setTimeout(()=>c.classList.add('dragging'),0); }
+  else if(r && r.dataset.sel!=='overview'){ dragTid=r.dataset.sel; }
+  else return;
+  e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain','desk');
+});
+document.addEventListener('dragover', e=>{
+  if(dragPid){
+    const c=e.target.closest('.card[data-pid]'), a=e.target.closest('.area'); if(!c&&!a) return; e.preventDefault(); clearDrop();
+    if(c){ if(c.dataset.pid!==dragPid){ const r=c.getBoundingClientRect(); c.classList.add(e.clientX<r.left+r.width/2?'drop-before':'drop-after'); } } else a.classList.add('drop-area');
+  } else if(dragTid){
+    const r=e.target.closest('.srow[data-sel]'), g=e.target.closest('[data-grp]');
+    if(r && r.dataset.sel!=='overview' && r.dataset.sel!==dragTid){ e.preventDefault(); clearDrop(); const b=r.getBoundingClientRect(); r.classList.add(e.clientY<b.top+b.height/2?'drop-above':'drop-below'); }
+    else if(g){ e.preventDefault(); clearDrop(); g.classList.add('drop-into'); }
+  }
+});
+document.addEventListener('drop', e=>{
+  if(dragPid){
+    e.preventDefault(); const c=e.target.closest('.card[data-pid]'), a=e.target.closest('.area'), p=proj(dragPid); dragPid=null;
+    if(c && c.dataset.pid!==p.id){ const tp=proj(c.dataset.pid), r=c.getBoundingClientRect(), after=e.clientX>=r.left+r.width/2; D.projects.splice(D.projects.indexOf(p),1); p.area=tp.area; D.projects.splice(D.projects.indexOf(tp)+(after?1:0),0,p); }
+    else if(!c && a){ D.projects.splice(D.projects.indexOf(p),1); p.area=D.areas[+a.dataset.ai]; D.projects.push(p); }
+    saveLayout(); render();
+  } else if(dragTid){
+    const r=e.target.closest('.srow[data-sel]'), g=e.target.closest('[data-grp]'), id=dragTid, p=proj(S.pid); dragTid=null;
+    if(r && r.dataset.sel!=='overview' && r.dataset.sel!==id){ e.preventDefault(); const b=r.getBoundingClientRect(); placeThread(p,id,r.dataset.sel,e.clientY>=b.top+b.height/2); render(); }
+    else if(g){ e.preventDefault(); placeThread(p,id,null,false,g.dataset.grp); render(); }
+  }
+});
+document.addEventListener('dragend', ()=>{ dragPid=dragTid=null; clearDrop(); document.querySelectorAll('.card[draggable="true"]').forEach(c=>{ c.draggable=false; c.classList.remove('dragging'); }); });
+
+if(D.snapshot) document.getElementById('datatag').textContent='Snapshot '+D.snapshot.slice(0,10)+' · not live';
+const BASE=JSON.stringify({areas:D.areas,projects:D.projects});
+applyEdits();
+try{ const v=JSON.parse(sessionStorage.getItem('desk-view')||'null'); if(v&&v.view==='project'&&proj(v.pid)){ S.view='project'; S.pid=v.pid; S.sel=(v.sel==='overview'||proj(v.pid).threads.find(t=>t.id===v.sel))?v.sel:'overview'; const t=proj(v.pid).threads.find(t=>t.id===S.sel); if(t) S.open[groupOf(t)]=true; } }catch(e){}
+render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+/* ---------- theme.css: the parts of dark mode that a colour token cannot carry (last in the page's CSS) ---------- */
+/* Solid blue fills carry white text: they use --blue-solid, a deeper blue in dark. The raised cards, menus and the toast use --pop. */
+.btn.pri,.st-chip.on,.st-chip.on:hover{background:var(--blue-solid)}
+.card.warm,#picker,.toast{background:var(--pop)}
+.card.warm:hover{background:var(--hover0)}
+.tk-cb,input[type=checkbox]{accent-color:var(--blue)}

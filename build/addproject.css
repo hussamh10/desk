@@ -1,0 +1,48 @@
+/* addproject.css: the Add a project dialog, and the "+ Project" / "+ Area" buttons of the home edit mode */
+#apbk{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.32);overflow:auto}
+#apbk[hidden]{display:none}
+#apbox{width:440px;max-width:100%;max-height:100%;overflow:auto;background:var(--pop);color:var(--ink);border:1px solid var(--rule);border-radius:14px;box-shadow:0 12px 40px var(--shadow);padding:20px 22px 16px}
+#apt{margin:0;font-size:18px;font-weight:700}
+#apd{margin:4px 0 16px;font-size:13.5px;line-height:1.4;color:var(--grey)}
+.ap-f{margin-bottom:14px}
+.ap-l{display:block;font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:5px}
+.ap-l span{font-weight:400;color:var(--grey)}
+.ap-row{display:flex;align-items:center;gap:10px;min-width:0}
+.ap-path{flex:1;min-width:0;font-size:13.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap-path.none{color:var(--grey)}
+#apbox .btn.sm{background:var(--blue-soft);color:var(--blue)}
+#apbox .btn.sm:hover{background:var(--blue-hover)}
+.ap-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.ap-chips[hidden]{display:none}
+.ap-chip{max-width:100%;font-size:12.5px;padding:3px 10px;border-radius:99px;background:var(--chip);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-chip:hover{background:var(--hover3);color:var(--ink)}
+.ap-in{display:block;width:100%;box-sizing:border-box;border:0;border-radius:8px;background:var(--fill0);box-shadow:inset 0 0 0 1px var(--rule);padding:8px 10px;font:inherit;font-size:13.5px;color:var(--ink)}
+.ap-in:focus{outline:none;background:var(--field);box-shadow:0 0 0 2px var(--blue-ring)}
+.ap-in:disabled{opacity:.5}
+.ap-in[hidden]{display:none}
+select.ap-in{appearance:auto}
+#apnewarea{margin-top:8px}
+.ap-br{margin-top:9px;border-radius:10px;background:var(--fill0);box-shadow:inset 0 0 0 1px var(--rule);padding:8px}
+.ap-br[hidden]{display:none}
+.ap-br .ap-in{background:var(--bg)}
+.ap-ls{list-style:none;margin:6px 0 0;padding:0;max-height:150px;overflow:auto}
+.ap-s{display:block;width:100%;text-align:left;font-size:13px;color:var(--ink2);padding:3px 8px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-s:hover{background:var(--tint-focus);color:var(--ink)}
+.ap-none{font-size:12.5px;color:var(--grey);padding:3px 8px}
+.ap-brf{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:6px}
+.ap-err{margin-top:8px;font-size:12.5px;line-height:1.4;color:var(--danger);background:var(--danger-soft);border-radius:8px;padding:6px 9px}
+.ap-err[hidden]{display:none}
+.ap-foot{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:18px}
+#apcreate:disabled{opacity:.45;cursor:default}
+#apbox .btn.pri{background:var(--blue-solid);color:var(--on-blue)}
+#apbox .btn.pri:not(:disabled):hover{background:var(--blue-solid-hover)}
+#apbox button:focus-visible,#apbox select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* home edit mode */
+.area h2 .apadd{color:var(--blue);font-size:12.5px;font-weight:500}
+.area h2 .apadd:hover{background:var(--blue-soft);color:var(--blue)}
+.noproj{grid-column:1/-1;margin:0;font-size:13px;color:var(--grey2)}
+.homefoot{display:flex;align-items:center;gap:10px}
+.homefoot .btn{color:var(--blue)}
+.ap-areain{width:260px}
+.ap-hint{font-size:12px;color:var(--grey)}
+body:not(.homeedit) #resetedits{display:none}

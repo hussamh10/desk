@@ -1,0 +1,7 @@
+/* ---------- share.css: the New session button, the empty home, the missing-program bar ---------- */
+.nsbtn{display:inline-flex;align-items:center;margin-left:6px;background:var(--blue-solid);color:var(--on-blue);font-size:13px;font-weight:600;line-height:1;padding:7px 15px;border-radius:99px;box-shadow:0 1px 2px var(--shadow)}
+.nsbtn:hover{background:var(--blue-solid-hover)}
+.emptyhome{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 28px;padding:16px 18px;border:1px dashed var(--rule);border-radius:12px;color:var(--grey);font-size:14px}
+.emptyhome p{margin:0;flex:1 1 280px}
+#missbar{position:sticky;top:0;z-index:60;padding:8px 14px;background:var(--blue-soft);color:var(--ink);font-size:13px;text-align:center;border-bottom:1px solid var(--rule);user-select:text}
+#datatag{display:none}

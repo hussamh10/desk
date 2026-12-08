@@ -1,0 +1,4 @@
+# Release of Agent Desk. install.sh and `agentdesk version` read this file (shell syntax).
+# UPSTREAM is the repository that mods are shared with (CLAUDE.md, "Share a mod"). 
+VERSION=1.0.0
+UPSTREAM=https://github.com/hussamh10/desk

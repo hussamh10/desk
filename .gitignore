@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.DS_Store
+app/.build/
+app/*.app
+app/build.log
+static/index.html

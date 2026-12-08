@@ -1,0 +1,46 @@
+/* ---------- tasks: a checklist for each thread (tasks.js) ---------- */
+.tasks{margin:18px 0 4px}
+.tasks .tk-top{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid var(--rule)}
+.tasks .tk-top h4{margin:0;padding:0;border:0;font-size:13px;font-weight:700}
+.tk-n{font-size:12px;color:var(--grey);font-variant-numeric:tabular-nums}
+.tk-stat{font-size:12px;color:var(--grey);margin-left:auto}
+.tk-stat.bad{color:var(--danger)}
+.tk-list{list-style:none;margin:0;padding:0}
+.tk{position:relative;display:flex;align-items:flex-start;gap:8px;padding:3px 4px 3px 0;border-radius:8px}
+.tk:hover{background:var(--hover0)}
+.tk-grip{flex:none;display:flex;align-items:center;height:24px;color:var(--grey2);cursor:grab;opacity:0;margin-left:-2px;width:14px}
+.tk:hover .tk-grip,.tk:focus-within .tk-grip{opacity:1}
+/* the box has three states: open (empty), active (yellow border, half filled in the accent blue), done (filled, ticked) */
+.tk-box{flex:none;position:relative;width:16px;height:16px;margin:4px 0 0;padding:0;border-radius:5px;border:1.6px solid var(--icon);background:transparent;cursor:pointer;color:var(--on-blue);overflow:hidden;transition:border-color .12s,background .12s}
+.tk-box:hover{border-color:var(--blue)}
+.tk-box:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tk-box svg{position:absolute;left:-1.5px;top:-1.5px;width:16px;height:16px;opacity:0}
+.tk.active .tk-box{border-color:var(--yellow-line);background:linear-gradient(90deg,var(--blue) 50%,transparent 50%)}
+.tk.done .tk-box{border-color:var(--blue-solid);background:var(--blue-solid)}
+.tk.done .tk-box svg{opacity:1}
+.tk-text{flex:1;min-width:0;white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.5;color:var(--ink);border-radius:6px;padding:1px 6px;outline:none;cursor:text;min-height:1.5em}
+.tk-text:focus{background:var(--tint-focus);box-shadow:0 0 0 2px var(--blue-ring)}
+.tk.active .tk-text{font-weight:600}
+.tk.done .tk-text{color:var(--grey);font-weight:400;text-decoration:line-through;text-decoration-color:var(--grey2)}
+.tk-cnt{flex:none;align-self:flex-start;margin-top:3px;font-size:12px;line-height:20px;color:var(--grey);font-variant-numeric:tabular-nums}
+.tk.sub{margin-left:22px;padding-left:6px;position:relative}
+.tk.sub::before{content:"";position:absolute;left:-8px;top:0;bottom:0;border-left:1.5px solid var(--rule)}
+.tk.sub .tk-text{font-size:13.5px}
+.tk-tools{flex:none;display:flex;gap:1px;opacity:0}
+.tk:hover .tk-tools,.tk:focus-within .tk-tools{opacity:1}
+.tk-ic{width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:6px;color:var(--grey)}
+.tk-ic:hover{background:var(--hover3);color:var(--ink)}
+.tk-ic[data-tkdel]:hover{background:var(--danger-soft);color:var(--danger)}
+.tk-ic svg{width:13px;height:13px}
+.tk-ic.tk-ic-sub{width:auto;gap:3px;padding:0 6px 0 5px;font-size:12px}
+.tk-ic.tk-ic-sub svg{width:11px;height:11px}
+.tk.dragging{opacity:.35}
+.tk.drop-above{box-shadow:0 -2px 0 var(--blue)}
+.tk.drop-below{box-shadow:0 2px 0 var(--blue)}
+.tk-addsub{display:block;margin:2px 0 2px 28px}
+.tk-subin{display:block;width:100%;box-sizing:border-box;border:0;border-radius:8px;background:var(--fill0);padding:5px 10px;font:inherit;font-size:13.5px;color:var(--ink)}
+.tk-subin:focus{outline:none;background:var(--field);box-shadow:0 0 0 2px var(--blue-ring)}
+.tk-subin::placeholder{color:var(--grey2)}
+.tk-in{display:block;width:100%;box-sizing:border-box;border:0;border-radius:8px;background:var(--fill0);padding:7px 10px;margin-top:6px;font:inherit;font-size:14px;color:var(--ink)}
+.tk-in:focus{outline:none;background:var(--field);box-shadow:0 0 0 2px var(--blue-ring)}
+.tk-in::placeholder{color:var(--grey2)}

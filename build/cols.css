@@ -1,0 +1,124 @@
+/* ---------- the sessions column, the drag handle, the wave button (cols.js) ---------- */
+#twave{font-size:14px;line-height:1}
+#scol{display:none}
+body.work #scol{display:flex;flex-direction:column;position:fixed;top:10px;bottom:10px;left:var(--sl,1000px);width:var(--sw,204px);z-index:2;background:var(--bg);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+#scol[hidden]{display:none!important}
+#scmain{flex:1;min-height:0;display:flex;flex-direction:column}
+#scfoot{flex:none;border-top:1px solid var(--rule);padding:8px 10px}
+#scfoot #liveslot{overflow:visible;flex-wrap:wrap;gap:4px 8px}
+#scfoot .sbtn{width:100%;box-sizing:border-box;justify-content:flex-start}
+#scfoot .sbtn .scnt{margin-left:auto}
+#liveslot .nd{display:none}
+#scfoot .nd{display:inline;font-size:12px;font-weight:600;color:var(--yellow-ink);padding:0 4px}
+.sc-row[draggable=true]{cursor:default}
+.sc-pin.drop-into,.sc-nav.drop-into{background:var(--blue-soft);box-shadow:inset 0 0 0 1.5px var(--blue)}
+.sc-head{display:flex;align-items:baseline;gap:6px;padding:10px 12px 6px;flex:none}
+.sc-t{font-weight:700;font-size:13px}
+.sc-n{font-size:12px;color:var(--grey)}
+.sc-new{display:flex;align-items:center;justify-content:center;gap:5px;margin:0 10px 8px;padding:7px 8px;border-radius:9px;background:var(--blue-solid);color:var(--on-blue);font-size:13px;font-weight:600;flex:none}
+.sc-new:hover{background:var(--blue-solid-hover)}
+.sc-new svg *{stroke:var(--on-blue)}
+.sc-list{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 6px 8px;overscroll-behavior:contain}
+.sc-empty{margin:6px 6px;font-size:12.5px;line-height:1.4;color:var(--grey2)}
+.sc-row{position:relative;display:flex;align-items:stretch;border-radius:9px}
+.sc-row:hover,.sc-row:focus-within{background:var(--fill1)}
+.sc-row.cur{background:var(--blue-soft)}
+.sc-main{flex:1;min-width:0;display:flex;align-items:flex-start;gap:7px;text-align:left;padding:7px 6px 7px 7px;border-radius:9px;cursor:pointer}
+.sc-mk{flex:none;display:flex;margin-top:1px}
+.sc-mk svg{width:15px;height:15px}
+.sc-body{display:flex;flex-direction:column;min-width:0;flex:1;gap:1px}
+.sc-tt{font-size:13px;font-weight:600;line-height:1.3;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-mt{font-size:11.5px;color:var(--grey);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-row.on .sc-mt{color:var(--ink2)}
+.sc-row.off .sc-mt,.sc-row.asleep .sc-mt{color:var(--blue)}
+.sc-row.waved .sc-tt{color:var(--grey);font-weight:500}
+.sc-row.waved .sc-mt{color:var(--grey2)}
+.sc-row.waved .sc-main{opacity:.85}
+.sc-wv{font-size:13px;filter:grayscale(1);opacity:.7;line-height:1.15}
+.sc-tools{position:absolute;right:3px;top:4px;display:none;gap:1px;background:linear-gradient(90deg,transparent,var(--fill1) 28%);padding-left:12px;border-radius:8px}
+.sc-row:hover .sc-tools,.sc-row:focus-within .sc-tools{display:flex}
+.sc-row.cur .sc-tools{background:linear-gradient(90deg,transparent,var(--blue-soft-solid) 28%)}
+.sc-ic{width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:6px;color:var(--grey);font-size:13px;line-height:1}
+.sc-ic:hover{background:var(--fill3);color:var(--ink)}
+.sc-row.renaming .sc-main,.sc-row.renaming .sc-tools{visibility:hidden}
+.sc-rn{position:absolute;left:4px;right:4px;top:50%;transform:translateY(-50%);width:auto;font:inherit;font-size:13px;font-weight:600;padding:5px 7px;border:0;border-radius:7px;background:var(--bg);box-shadow:0 0 0 2px var(--blue-ring);color:var(--ink);outline:none}
+
+#splitter{display:none}
+body.work #splitter{display:block;position:fixed;top:10px;bottom:10px;left:calc(var(--wl,10px) + var(--tw,660px));width:12px;z-index:4;cursor:col-resize;touch-action:none}
+body.work #splitter::after{content:"";position:absolute;left:5px;top:50%;width:2px;height:44px;margin-top:-22px;border-radius:2px;background:transparent}
+body.work #splitter:hover::after,body.work #splitter:focus-visible::after,body.splitting #splitter::after{background:var(--scroll)}
+body.splitting{user-select:none;cursor:col-resize}
+body.splitting #tbody,body.splitting iframe{pointer-events:none}
+
+/* home: two columns at the top, active sessions (left) and the threads I am working on (right). They stack at narrow widths. */
+.topcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 32px;margin-bottom:40px}
+.tc-col{min-width:0}
+.tc-col .h-today{font-size:19px;margin:0 0 8px}
+.tc-col .h-today .age{font-size:13px;font-weight:400}
+.tc-col ul{list-style:none;margin:0;padding:0}
+.tc-col .trow{flex-wrap:wrap;gap:1px 8px;padding:8px 10px}
+.tc-col .trow>svg{flex:none}
+.tc-col .trow .proj{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis}
+.tc-col .trow .tn{flex:1 1 0;min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis}
+.tc-col .trow .msg{flex:1 0 100%;margin-left:26px;font-size:12.5px;color:var(--grey)}
+.tc-col .trow .srl{flex:1 0 100%;margin-left:26px;font-size:12px}
+.tc-col .trow.srw{align-items:center}
+.tc-col .trow.srw .msg{flex:1 1 auto;margin-left:26px;max-width:calc(100% - 26px)}
+.tc-empty{margin:4px 2px;font-size:13.5px;color:var(--grey2);line-height:1.45}
+@media (max-width:760px){.topcols{grid-template-columns:1fr}}
+
+
+/* the far-right column: Overview, the open threads, New session and the sessions */
+.sc-nav{display:flex;align-items:center;gap:7px;margin:8px 8px 0;padding:6px 8px;border-radius:9px;font-size:13px;font-weight:600;color:var(--ink);text-align:left;flex:none}
+.sc-nav:hover{background:var(--fill1)}
+.sc-nav.cur{background:var(--blue-soft);color:var(--blue-ink)}
+.sc-nav svg{flex:none}
+.sc-sub{padding:0 12px;font-size:11.5px;color:var(--grey);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:-2px 0 6px;flex:none}
+.sc-sec{flex:none;border-top:1px solid var(--rule);margin-top:6px;padding:6px 6px 8px;max-height:34%;overflow-y:auto}
+.sc-sec .sc-head{padding:4px 6px 4px}
+.sc-pin{display:flex;align-items:center;gap:7px;width:100%;text-align:left;padding:6px 7px;border-radius:9px;font-size:13px;color:var(--ink)}
+.sc-pin:hover{background:var(--fill1)}
+.sc-pin.cur{background:var(--blue-soft);font-weight:600}
+.sc-pin>svg{flex:none}
+.sc-pin span.t{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wproj{display:none}
+#wbar .wrow{flex-wrap:nowrap}
+#wbar .tsp{flex:1 1 0;min-width:0}
+body.work .proj-view .pane{padding-top:12px}
+
+/* ---- no session open: the left area shows a quiet empty state (same size and place as the terminal). The notes stay in the middle pane. ---- */
+#npad{display:none}
+body.nosess #npad{display:flex;flex-direction:column;align-items:center;justify-content:center;position:fixed;top:10px;bottom:10px;left:var(--wl,10px);width:var(--tw,660px);z-index:3;background:var(--bg);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+#npad .ne{text-align:center;padding:24px;max-width:340px}
+#npad .ne p{margin:0}
+#npad .ne-1{font-size:15px;font-weight:600;color:var(--ink2)}
+#npad .ne-2{margin-top:6px!important;font-size:13px;line-height:1.45;color:var(--grey)}
+#npad .btn.pri{margin-top:16px;background:var(--blue-solid);color:var(--on-blue);font-weight:600}
+#npad .btn.pri:hover{background:var(--blue-solid-hover)}
+body.nosess .wctls{visibility:hidden}          /* hidden, but it keeps its room: the bar is the same height with or without a session */
+body.nosess #wbar .tsp{flex:1 1 0}
+
+/* the Overview page: the project's header and thread list sit at the top of the middle pane (the old sidebar) */
+body.work.ovw .side{display:block;position:static;top:auto;max-height:none;overflow:visible;background:transparent;border:0;border-radius:0;padding:4px 16px 0;margin:0}
+body.ovw .side .shead .sstatus,body.ovw .side .shead .auto{display:none}
+body.ovw .side .srow[data-sel="overview"]{display:none}
+body.ovw .side .shead{margin-bottom:0;border-bottom:0}
+body.ovw .side + .main{border-top:1px solid var(--rule);margin-top:10px}
+
+/* a window under 1000 px wide: the sessions column is an icon strip; the arrow opens it over the text pane */
+.sc-tog{display:none}
+body.scol-compact .sc-tog{display:flex;justify-content:center;width:100%;padding:6px 0 2px;font-size:17px;line-height:1;color:var(--grey);flex:none}
+body.scol-compact .sc-tog:hover{color:var(--ink)}
+#scol.compact:not(.open) .sc-tt,#scol.compact:not(.open) .sc-mt,#scol.compact:not(.open) .sc-sub,#scol.compact:not(.open) .sc-nav span,#scol.compact:not(.open) .sc-new span,
+#scol.compact:not(.open) .sc-head .sc-t,#scol.compact:not(.open) .sc-head .sc-n,#scol.compact:not(.open) .sc-pin span.t,#scol.compact:not(.open) .sc-tools,#scol.compact:not(.open) .sc-empty{display:none}
+#scol.compact:not(.open) .sc-main{justify-content:center;padding:8px 0}
+#scol.compact:not(.open) .sc-nav,#scol.compact:not(.open) .sc-pin{justify-content:center;margin-left:4px;margin-right:4px;padding-left:0;padding-right:0}
+#scol.compact:not(.open) .sc-new{margin:0 4px 8px;padding:8px 0}
+#scol.compact:not(.open) .sc-head{justify-content:center;padding:6px 0 2px}
+#scol.compact:not(.open) #scfoot{padding:6px 4px}
+#scol.compact:not(.open) #scfoot .sbtn{flex-direction:column;gap:2px;padding:5px 0;border-radius:10px;justify-content:center}
+#scol.compact:not(.open) #scfoot .sbtn .scnt{margin-left:0;background:none;padding:0}
+#scol.compact:not(.open) #scfoot .nd{display:none}
+body.work #scol.compact.open{width:204px;left:calc(var(--sl,1000px) + var(--sw,44px) - 204px);z-index:8;box-shadow:0 8px 30px var(--shadow)}
+body.scol-compact #liveslot .sbtn>span:not(.scnt){display:none}          /* narrow window: the Sessions button keeps its mark and count, so the bar's controls fit */
+body.scol-compact .wback span{display:none}
